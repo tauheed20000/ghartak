@@ -1,0 +1,175 @@
+{% extends "base.html" %}
+
+{% block title %}Search Available Cabs | GharTak Cab{% endblock %}
+
+{% block content %}
+<section class="bg-brand-navy text-white py-8 sm:py-10">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-widest text-brand-green">Available Cabs</span>
+        <h1 class="text-2xl sm:text-3xl font-extrabold mt-1">
+          {{ trip.pickup }} <span class="text-brand-green">&rarr;</span> {{ trip.drop }}
+        </h1>
+        <p class="text-xs sm:text-sm text-slate-300 mt-1">
+          {{ trip_type_label }} &middot; {{ trip_mode_label }}
+          {% if matched_route %}
+            &middot; Distance: <strong class="text-white">{{ matched_route.distance_km }} km</strong>{% if trip.trip_mode == 'round_trip' %} (Round Trip: {{ matched_route.distance_km|add:matched_route.distance_km }} km){% endif %}
+          {% else %}
+            &middot; Custom Route (<strong class="text-brand-orange">Fare on call</strong>)
+          {% endif %}
+        </p>
+      </div>
+      <a href="{% url 'core:home' %}" class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-slate-200 hover:text-brand-green transition-colors">
+        <span aria-hidden="true">&larr;</span>
+        <span>Back to Home</span>
+      </a>
+    </div>
+
+    <!-- Modify Trip Search Form -->
+    <form method="get" action="{% url 'core:search' %}" class="bg-white text-brand-navy rounded-2xl p-4 sm:p-5 shadow-xl grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-3 items-end">
+      <div>
+        <label for="id_trip_type" class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Service</label>
+        <select id="id_trip_type" name="trip_type" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs sm:text-sm font-semibold focus:outline-none focus:border-brand-green">
+          <option value="outstation" {% if trip.trip_type == 'outstation' %}selected{% endif %}>Outstation</option>
+          <option value="local" {% if trip.trip_type == 'local' %}selected{% endif %}>Local Rental</option>
+          <option value="airport" {% if trip.trip_type == 'airport' %}selected{% endif %}>Airport</option>
+          <option value="special_assist" {% if trip.trip_type == 'special_assist' %}selected{% endif %}>Special Assist</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="id_trip_mode" class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Trip Mode</label>
+        <select id="id_trip_mode" name="trip_mode" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs sm:text-sm font-semibold focus:outline-none focus:border-brand-green">
+          <option value="one_way" {% if trip.trip_mode == 'one_way' %}selected{% endif %}>One Way</option>
+          <option value="round_trip" {% if trip.trip_mode == 'round_trip' %}selected{% endif %}>Round Trip</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="id_pickup" class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Pickup From</label>
+        <input id="id_pickup" name="pickup" type="text" value="{{ trip.pickup }}" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs sm:text-sm font-semibold focus:outline-none focus:border-brand-green" required />
+      </div>
+
+      <div>
+        <label for="id_drop" class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Drop To</label>
+        <input id="id_drop" name="drop" type="text" value="{{ trip.drop }}" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs sm:text-sm font-semibold focus:outline-none focus:border-brand-green" required />
+      </div>
+
+      <div>
+        <label for="id_date" class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Date</label>
+        <input id="id_date" name="date" type="date" value="{% if trip.date.isoformat %}{{ trip.date.isoformat }}{% else %}{{ trip.date }}{% endif %}" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs sm:text-sm font-semibold focus:outline-none focus:border-brand-green" required />
+      </div>
+
+      <div>
+        <label for="id_time" class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Time</label>
+        <input id="id_time" name="time" type="time" value="{% if trip.time.strftime %}{{ trip.time.strftime|default:trip.time }}{% else %}{{ trip.time }}{% endif %}" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs sm:text-sm font-semibold focus:outline-none focus:border-brand-green" required />
+      </div>
+
+      <div>
+        <button type="submit" class="w-full bg-brand-green hover:bg-brand-green-dark text-white font-bold text-xs sm:text-sm py-2.5 px-4 rounded-xl shadow-sm transition-colors">
+          Update Search
+        </button>
+      </div>
+    </form>
+
+    {% if has_query and search_form.errors %}
+    <div class="rounded-xl bg-amber-50 border border-brand-orange/40 text-amber-900 px-4 py-3 text-xs sm:text-sm">
+      <strong class="font-semibold">Please check your search details:</strong>
+      <ul class="list-disc list-inside mt-1 space-y-0.5">
+        {% for field, errs in search_form.errors.items %}
+          {% for err in errs %}
+            <li>{{ err }}</li>
+          {% endfor %}
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+<section class="py-12 sm:py-16 bg-brand-light">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+    {% if not matched_route %}
+    <div class="bg-white rounded-xl border border-brand-orange/40 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-soft">
+      <div class="space-y-1">
+        <h2 class="font-bold text-brand-navy text-sm sm:text-base">Custom Distance Route — Fare on Call</h2>
+        <p class="text-xs sm:text-sm text-slate-600">
+          Exact distance between <strong>{{ trip.pickup }}</strong> and <strong>{{ trip.drop }}</strong> is confirmed on call/WhatsApp based on per-km rates shown below.
+        </p>
+      </div>
+      <a href="tel:+919835080380" class="shrink-0 inline-flex items-center gap-2 bg-brand-navy text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl hover:bg-brand-navy-dark">
+        Call +91 98350 80380
+      </a>
+    </div>
+    {% endif %}
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      {% for item in vehicle_results %}
+      {% with vehicle=item.vehicle %}
+      <article class="hover-lift bg-white rounded-2xl border {% if vehicle.is_featured %}border-brand-green ring-1 ring-brand-green/30{% else %}border-slate-200{% endif %} shadow-soft p-6 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <span class="inline-flex items-center gap-1.5 bg-brand-green/15 text-brand-green-dark text-[11px] font-bold px-2.5 py-0.5 rounded-full">
+              <span class="w-1.5 h-1.5 rounded-full bg-brand-green"></span>
+              Available
+            </span>
+            {% if vehicle.is_featured %}
+              <span class="bg-brand-orange/20 text-amber-800 text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full">Most Popular</span>
+            {% endif %}
+          </div>
+
+          <div class="py-3 bg-brand-light/70 rounded-xl mb-4">
+            {% include "core/partials/_vehicle_svg.html" with vehicle=vehicle category=vehicle.category %}
+          </div>
+
+          <h2 class="text-lg font-bold text-brand-navy">{{ vehicle.name }}</h2>
+          <p class="text-xs text-slate-500 mb-4">{{ vehicle.subtitle }}</p>
+
+          <div class="grid grid-cols-2 gap-2.5 text-xs text-slate-600 pb-4 border-b border-slate-100">
+            <span>{{ vehicle.seats }} Seats</span>
+            <span>{{ vehicle.bags }} Bags</span>
+            <span>{% if vehicle.ac %}AC Included{% else %}Non-AC{% endif %}</span>
+            <span>{{ vehicle.fuel }} &middot; &#8377;{{ vehicle.rate_per_km }}/km</span>
+          </div>
+        </div>
+
+        <div class="pt-5 flex items-center justify-between gap-3">
+          <div>
+            {% if item.estimated_fare %}
+              <span class="block text-[10px] uppercase tracking-wider text-slate-400 font-semibold">
+                Estimated Fare ({{ item.effective_distance }} km)
+              </span>
+              <span class="text-2xl font-extrabold text-brand-navy">&#8377;{{ item.estimated_fare }}</span>
+            {% else %}
+              <span class="block text-[10px] uppercase tracking-wider text-slate-400 font-semibold">
+                &#8377;{{ vehicle.rate_per_km }}/km base rate
+              </span>
+              <span class="text-lg font-extrabold text-brand-orange">Fare on call</span>
+            {% endif %}
+          </div>
+
+          <a
+            href="{% url 'core:book' vehicle.slug %}?{{ trip_query }}"
+            class="inline-flex items-center gap-1.5 bg-brand-green hover:bg-brand-green-dark text-white font-bold text-sm px-5 py-3 rounded-xl shadow-sm transition-colors"
+          >
+            <span>Select &amp; Book</span>
+            <span aria-hidden="true">&rarr;</span>
+          </a>
+        </div>
+      </article>
+      {% endwith %}
+      {% empty %}
+      <div class="col-span-full bg-white rounded-2xl p-8 text-center shadow-soft">
+        <p class="text-brand-navy font-semibold">No cabs are currently marked available online. Please call +91 98350 80380.</p>
+      </div>
+      {% endfor %}
+    </div>
+
+    <p class="text-center text-xs text-slate-500">
+      *Estimated fare = distance &times; per-km rate (doubled for Round Trip). Toll, state tax &amp; parking extra as actuals.
+    </p>
+  </div>
+</section>
+{% endblock %}
+

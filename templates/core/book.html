@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+
+{% block title %}Book {{ vehicle.name }} | GharTak Cab{% endblock %}
+
+{% block content %}
+<section class="py-10 sm:py-14 bg-brand-light min-h-[75vh]">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <a href="{% url 'core:search' %}" class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-brand-navy hover:text-brand-green transition-colors">
+          <span aria-hidden="true">&larr;</span>
+          <span>Back to Search Results</span>
+        </a>
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-brand-navy mt-2">
+          Complete Your <span class="text-brand-green">Booking</span>
+        </h1>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <!-- Booking Form -->
+      <div class="lg:col-span-7 bg-white rounded-2xl shadow-soft border border-slate-200/80 p-6 sm:p-8">
+        <form method="post" novalidate class="space-y-5">
+          {% csrf_token %}
+
+          {% if form.non_field_errors %}
+          <div class="rounded-xl bg-red-50 border border-red-200 text-red-700 px-4 py-3 text-sm">
+            {{ form.non_field_errors }}
+          </div>
+          {% endif %}
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="{{ form.trip_type.id_for_label }}" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Service Type</label>
+              <select id="{{ form.trip_type.id_for_label }}" name="trip_type" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm font-semibold text-brand-navy focus:outline-none focus:border-brand-green focus:ring-2 focus:ring-brand-green/20">
+                {% for val, label in form.fields.trip_type.choices %}
+                  <option value="{{ val }}" {% if form.trip_type.value == val %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+              </select>
+              {% if form.trip_type.errors %}<p class="text-xs text-red-600 mt-1">{{ form.trip_type.errors.0 }}</p>{% endif %}
+            </div>
+
+            <div>
+              <label for="{{ form.trip_mode.id_for_label }}" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Trip Mode</label>
+              <select id="{{ form.trip_mode.id_for_label }}" name="trip_mode" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm font-semibold text-brand-navy focus:outline-none focus:border-brand-green focus:ring-2 focus:ring-brand-green/20">
+                {% for val, label in form.fields.trip_mode.choices %}
+                  <option value="{{ val }}" {% if form.trip_mode.value == val %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+              </select>
+              {% if form.trip_mode.errors %}<p class="text-xs text-red-600 mt-1">{{ form.trip_mode.errors.0 }}</p>{% endif %}
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="{{ form.pickup.id_for_label }}" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Pickup Address</label>
+              <input id="{{ form.pickup.id_for_label }}" name="pickup" type="text" value="{{ form.pickup.value|default:'' }}" class="w-full rounded-xl border {% if form.pickup.errors %}border-red-400{% else %}border-slate-200{% endif %} px-3.5 py-2.5 text-sm font-semibold text-brand-navy focus:outline-none focus:border-brand-green focus:ring-2 focus:ring-brand-green/20" required />
+              {% if form.pickup.errors %}<p class="text-xs text-red-600 mt-1">{{ form.pickup.errors.0 }}</p>{% endif %}
+            </div>
+
+            <div>
+              <label for="{{ form.drop.id_for_label }}" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Drop Destination</label>
+              <input id="{{ form.drop.id_for_label }}" name="drop" type="text" value="{{ form.drop.value|default:'' }}" class="w-full rounded-xl border {% if form.drop.errors %}border-red-400{% else %}border-slate-200{% endif %} px-3.5 py-2.5 text-sm font-semibold text-brand-navy focus:outline-none focus:border-brand-green focus:ring-2 focus:ring-brand-green/20" required />
+              {% if form.drop.errors %}<p class="text-xs text-red-600 mt-1">{{ form.drop.errors.0 }}</p>{% endif %}
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="{{ form.date.id_for_label }}" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Pickup Date</label>
+              <input id="{{ form.date.id_for_label }}" name="date" type="date" value="{{ form.date.value|default:'' }}" class="w-full rounded-xl border {% if form.date.errors %}border-red-400{% else %}border-slate-200{% endif %} px-3.5 py-2.5 text-sm font-semibold text-brand-navy focus:outline-none focus:border-brand-green focus:ring-2 focus:ring-brand-green/20" required />
+              {% if form.date.errors %}<p class="text-xs text-red-600 mt-1">{{ form.date.errors.0 }}</p>{% endif %}
+            </div>
+
+            <div>
+              <label for="{{ form.time.id_for_label }}" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Pickup Time</label>
+              <input id="{{ form.time.id_for_label }}" name="time" type="time" value="{{ form.time.value|default:'' }}" class="w-full rounded-xl border {% if form.time.errors %}border-red-400{% else %}border-slate-200{% endif %} px-3.5 py-2.5 text-sm font-semibold text-brand-navy focus:outline-none focus:border-brand-green focus:ring-2 focus:ring-brand-green/20" required />
+              {% if form.time.errors %}<p class="text-xs text-red-600 mt-1">{{ form.time.errors.0 }}</p>{% endif %}
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="{{ form.name.id_for_label }}" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Passenger / Contact Name</label>
+              <input id="{{ form.name.id_for_label }}" name="name" type="text" placeholder="e.g. Rajeshwar Prasad" value="{{ form.name.value|default:'' }}" class="w-full rounded-xl border {% if form.name.errors %}border-red-400{% else %}border-slate-200{% endif %} px-3.5 py-2.5 text-sm font-semibold text-brand-navy focus:outline-none focus:border-brand-green focus:ring-2 focus:ring-brand-green/20" required />
+              {% if form.name.errors %}<p class="text-xs text-red-600 mt-1">{{ form.name.errors.0 }}</p>{% endif %}
+            </div>
+
+            <div>
+              <label for="{{ form.phone.id_for_label }}" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Mobile Number (10 Digits)</label>
+              <div class="flex items-center rounded-xl border {% if form.phone.errors %}border-red-400{% else %}border-slate-200{% endif %} focus-within:border-brand-green focus-within:ring-2 focus-within:ring-brand-green/20 overflow-hidden">
+                <span class="px-3 py-2.5 bg-brand-light text-xs font-bold text-slate-500 border-r border-slate-200">+91</span>
+                <input id="{{ form.phone.id_for_label }}" name="phone" type="tel" inputmode="numeric" maxlength="14" placeholder="9835080380" value="{{ form.phone.value|default:'' }}" class="w-full px-3 py-2.5 text-sm font-semibold text-brand-navy focus:outline-none" required />
+              </div>
+              {% if form.phone.errors %}<p class="text-xs text-red-600 mt-1">{{ form.phone.errors.0 }}</p>{% endif %}
+            </div>
+          </div>
+
+          <div>
+            <label for="{{ form.notes.id_for_label }}" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Special Instructions (Optional)</label>
+            <textarea id="{{ form.notes.id_for_label }}" name="notes" rows="2" placeholder="Landmark near gate, senior citizen care, or flight number..." class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-brand-navy focus:outline-none focus:border-brand-green focus:ring-2 focus:ring-brand-green/20">{{ form.notes.value|default:'' }}</textarea>
+          </div>
+
+          <button type="submit" class="w-full bg-brand-green hover:bg-brand-green-dark text-white font-bold text-base py-3.5 rounded-xl shadow-md transition-colors">
+            Confirm Cab Booking &rarr;
+          </button>
+        </form>
+      </div>
+
+      <!-- Selected Vehicle & Fare Summary -->
+      <aside class="lg:col-span-5 bg-white rounded-2xl shadow-soft border border-slate-200/80 p-6 space-y-5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-widest text-brand-green">Selected Vehicle</span>
+          <span class="text-xs font-semibold text-brand-navy bg-brand-light px-2.5 py-1 rounded-full">&#8377;{{ vehicle.rate_per_km }}/km</span>
+        </div>
+
+        <div class="py-4 bg-brand-light rounded-xl">
+          {% include "core/partials/_vehicle_svg.html" with vehicle=vehicle category=vehicle.category %}
+        </div>
+
+        <div>
+          <h2 class="text-xl font-bold text-brand-navy">{{ vehicle.name }}</h2>
+          <p class="text-xs text-slate-500">{{ vehicle.subtitle }}</p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 text-xs text-slate-600 py-4 border-y border-slate-100">
+          <span>{{ vehicle.seats }} Seats</span>
+          <span>{{ vehicle.bags }} Bags</span>
+          <span>{% if vehicle.ac %}AC Included{% else %}Non-AC{% endif %}</span>
+          <span>{{ vehicle.fuel }}</span>
+        </div>
+
+        <div class="bg-brand-navy text-white rounded-xl p-4 flex items-center justify-between">
+          <div>
+            <span class="block text-[11px] uppercase tracking-wider text-slate-300">Estimated Fare</span>
+            {% if estimated_fare %}
+              <span class="text-xs text-brand-green">For {{ effective_distance }} km</span>
+            {% else %}
+              <span class="text-xs text-slate-300">Confirmed after route check</span>
+            {% endif %}
+          </div>
+          <div class="text-right">
+            {% if estimated_fare %}
+              <span class="text-2xl font-extrabold">&#8377;{{ estimated_fare }}</span>
+            {% else %}
+              <span class="text-lg font-extrabold text-brand-orange">Fare on call</span>
+            {% endif %}
+          </div>
+        </div>
+
+        <p class="text-xs text-slate-500 leading-relaxed">
+          No advance online payment required. Pay transparently after your journey or confirm directly with our Samastipur desk on WhatsApp.
+        </p>
+      </aside>
+    </div>
+  </div>
+</section>
+{% endblock %}

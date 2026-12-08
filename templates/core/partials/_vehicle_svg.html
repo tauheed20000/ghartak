@@ -1,0 +1,54 @@
+{% if vehicle and vehicle.image %}
+  <img src="{{ vehicle.image.url }}" alt="{{ vehicle.name }}" class="w-44 h-24 mx-auto object-contain rounded-lg" />
+{% elif category == 'mpv' %}
+<svg class="w-44 h-24 mx-auto" viewBox="0 0 200 100" fill="none" aria-hidden="true">
+  <ellipse cx="100" cy="86" rx="76" ry="6" fill="#CBD5E1" fill-opacity="0.5"/>
+  <path d="M22 64 C22 50 30 34 46 31 L118 28 C142 28 164 42 174 52 L180 64 C182 70 176 76 168 76 L32 76 C24 76 20 71 22 64 Z" fill="#F8FAFC" stroke="#0F2A4A" stroke-width="2.5"/>
+  <path d="M50 36 L112 34 L126 50 L46 50 Z" fill="#DBEAFE" stroke="#0F2A4A" stroke-width="1.8"/>
+  <line x1="82" y1="35" x2="82" y2="50" stroke="#0F2A4A" stroke-width="2"/>
+  <rect x="167" y="54" width="11" height="6" rx="2" fill="#F5A623"/>
+  <rect x="23" y="54" width="7" height="8" rx="2" fill="#EF4444"/>
+  <circle cx="54" cy="76" r="12" fill="#0F2A4A"/>
+  <circle cx="54" cy="76" r="5" fill="#E2E8F0"/>
+  <circle cx="146" cy="76" r="12" fill="#0F2A4A"/>
+  <circle cx="146" cy="76" r="5" fill="#E2E8F0"/>
+</svg>
+{% elif category == 'sedan' %}
+<svg class="w-44 h-24 mx-auto" viewBox="0 0 200 100" fill="none" aria-hidden="true">
+  <ellipse cx="100" cy="86" rx="74" ry="6" fill="#CBD5E1" fill-opacity="0.5"/>
+  <path d="M24 64 L28 50 L50 33 L114 33 L144 49 L174 53 L178 68 C178 73 172 76 166 76 L34 76 C26 76 22 71 24 64 Z" fill="#DC2626" stroke="#7F1D1D" stroke-width="2"/>
+  <path d="M55 38 L109 38 L132 50 L49 50 Z" fill="#E0F2FE" stroke="#7F1D1D" stroke-width="1.5"/>
+  <line x1="84" y1="38" x2="84" y2="50" stroke="#7F1D1D" stroke-width="2"/>
+  <rect x="166" y="56" width="10" height="5" rx="2" fill="#FDE047"/>
+  <circle cx="56" cy="76" r="11.5" fill="#0F2A4A"/>
+  <circle cx="56" cy="76" r="4.5" fill="#E2E8F0"/>
+  <circle cx="144" cy="76" r="11.5" fill="#0F2A4A"/>
+  <circle cx="144" cy="76" r="4.5" fill="#E2E8F0"/>
+</svg>
+{% elif category == 'hatchback' %}
+<svg class="w-44 h-24 mx-auto" viewBox="0 0 200 100" fill="none" aria-hidden="true">
+  <ellipse cx="100" cy="86" rx="68" ry="6" fill="#CBD5E1" fill-opacity="0.5"/>
+  <path d="M32 64 C32 48 42 32 58 31 L114 31 C132 32 148 44 158 51 L168 55 L170 68 C170 73 165 76 158 76 L42 76 C35 76 31 71 32 64 Z" fill="#2563EB" stroke="#1E3A8A" stroke-width="2"/>
+  <path d="M58 36 L110 36 L132 50 L50 50 Z" fill="#E0F2FE" stroke="#1E3A8A" stroke-width="1.5"/>
+  <line x1="86" y1="36" x2="86" y2="50" stroke="#1E3A8A" stroke-width="2"/>
+  <rect x="157" y="57" width="10" height="5" rx="2" fill="#FDE047"/>
+  <circle cx="60" cy="76" r="11" fill="#0F2A4A"/>
+  <circle cx="60" cy="76" r="4.5" fill="#E2E8F0"/>
+  <circle cx="140" cy="76" r="11" fill="#0F2A4A"/>
+  <circle cx="140" cy="76" r="4.5" fill="#E2E8F0"/>
+</svg>
+{% else %}
+<svg class="w-44 h-24 mx-auto" viewBox="0 0 200 100" fill="none" aria-hidden="true">
+  <ellipse cx="100" cy="86" rx="80" ry="6" fill="#CBD5E1" fill-opacity="0.5"/>
+  <path d="M18 66 L18 32 C18 26 23 22 29 22 L144 22 C156 22 170 36 178 48 L182 66 C182 72 177 76 171 76 L28 76 C22 76 18 72 18 66 Z" fill="#1E293B" stroke="#0F2A4A" stroke-width="2"/>
+  <rect x="30" y="30" width="24" height="16" rx="3" fill="#CBD5E1"/>
+  <rect x="60" y="30" width="24" height="16" rx="3" fill="#CBD5E1"/>
+  <rect x="90" y="30" width="24" height="16" rx="3" fill="#CBD5E1"/>
+  <path d="M122 30 L145 30 L162 46 L122 46 Z" fill="#DBEAFE"/>
+  <rect x="170" y="55" width="9" height="6" rx="2" fill="#F5A623"/>
+  <circle cx="52" cy="76" r="11.5" fill="#0F2A4A" stroke="#64748B" stroke-width="2"/>
+  <circle cx="52" cy="76" r="4.5" fill="#E2E8F0"/>
+  <circle cx="148" cy="76" r="11.5" fill="#0F2A4A" stroke="#64748B" stroke-width="2"/>
+  <circle cx="148" cy="76" r="4.5" fill="#E2E8F0"/>
+</svg>
+{% endif %}

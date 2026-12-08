@@ -1,0 +1,248 @@
+<!-- 3. Hero Section -->
+<section class="hero-sky relative overflow-hidden pt-10 pb-24 sm:pt-14 sm:pb-28 lg:pt-16 lg:pb-32">
+  <!-- Subtle night-sky stars -->
+  <div class="absolute inset-0 pointer-events-none opacity-60" aria-hidden="true">
+    <svg class="w-full h-full" viewBox="0 0 1200 520" preserveAspectRatio="xMidYMid slice">
+      <circle cx="90" cy="60" r="1.4" fill="#FFFFFF" opacity="0.65"/>
+      <circle cx="210" cy="40" r="1.1" fill="#FFFFFF" opacity="0.45"/>
+      <circle cx="340" cy="95" r="1.5" fill="#F5A623" opacity="0.55"/>
+      <circle cx="480" cy="55" r="1.2" fill="#FFFFFF" opacity="0.5"/>
+      <circle cx="620" cy="38" r="1.4" fill="#FFFFFF" opacity="0.6"/>
+      <circle cx="760" cy="82" r="1.2" fill="#FFFFFF" opacity="0.45"/>
+      <circle cx="910" cy="48" r="1.5" fill="#FFFFFF" opacity="0.6"/>
+      <circle cx="1070" cy="70" r="1.3" fill="#F5A623" opacity="0.5"/>
+      <circle cx="150" cy="145" r="1" fill="#FFFFFF" opacity="0.4"/>
+      <circle cx="540" cy="130" r="1.1" fill="#FFFFFF" opacity="0.35"/>
+      <circle cx="1140" cy="140" r="1.2" fill="#FFFFFF" opacity="0.4"/>
+    </svg>
+  </div>
+
+  <!-- Sunrise, Hills, Road, and White Car Illustration -->
+  <div class="absolute inset-x-0 bottom-0 pointer-events-none select-none" aria-hidden="true">
+    <svg class="w-full h-44 sm:h-56 lg:h-64" viewBox="0 0 1440 260" preserveAspectRatio="none" fill="none">
+      <!-- Sun Glow and Disc -->
+      <circle cx="705" cy="188" r="95" fill="#F5A623" fill-opacity="0.18"/>
+      <circle cx="705" cy="188" r="56" fill="#F5A623" fill-opacity="0.88"/>
+      <!-- Birds -->
+      <path d="M775 112 Q782 105 789 112 Q796 105 803 112" stroke="#091B30" stroke-width="2" stroke-linecap="round" opacity="0.55"/>
+      <path d="M812 128 Q817 123 822 128 Q827 123 832 128" stroke="#091B30" stroke-width="1.8" stroke-linecap="round" opacity="0.5"/>
+      <!-- Back Green Hills -->
+      <path d="M0 198 Q240 132 520 176 Q820 218 1120 156 Q1310 128 1440 162 L1440 260 L0 260 Z" fill="#2F6616"/>
+      <!-- Village House Silhouettes -->
+      <path d="M90 178 L112 162 L134 178 V198 H90 Z" fill="#1D4410" opacity="0.7"/>
+      <path d="M148 182 L166 170 L184 182 V198 H148 Z" fill="#1D4410" opacity="0.65"/>
+      <circle cx="222" cy="166" r="14" fill="#234F12" opacity="0.8"/>
+      <rect x="220" y="178" width="4" height="16" fill="#18360D"/>
+      <!-- Front Bright Green Hills -->
+      <path d="M0 212 Q320 166 680 202 Q1040 232 1440 182 L1440 260 L0 260 Z" fill="#58A81E"/>
+      <!-- Asphalt Road -->
+      <path d="M0 228 Q520 200 980 214 Q1240 222 1440 206 L1440 260 L0 260 Z" fill="#132234"/>
+      <path d="M0 245 Q520 218 980 232 Q1240 240 1440 224" stroke="#E2E8F0" stroke-width="3" stroke-dasharray="18 16" opacity="0.85"/>
+    </svg>
+    <!-- Crisp White Family MPV Car on Road -->
+    <div class="absolute bottom-7 left-1/2 -translate-x-1/2 sm:left-[47%] animate-car-idle">
+      <svg class="w-40 sm:w-52 h-auto drop-shadow-xl" viewBox="0 0 220 96" fill="none">
+        <ellipse cx="110" cy="84" rx="86" ry="6" fill="#091B30" fill-opacity="0.45"/>
+        <path d="M22 62 C22 46 32 30 50 27 L126 24 C150 24 174 38 186 49 L194 62 C196 69 190 74 180 74 L34 74 C25 74 20 69 22 62 Z" fill="#FFFFFF"/>
+        <path d="M54 32 L120 30 L138 46 L48 46 Z" fill="#BAE6FD"/>
+        <line x1="88" y1="31" x2="88" y2="46" stroke="#FFFFFF" stroke-width="3"/>
+        <rect x="180" y="52" width="12" height="6" rx="2" fill="#F5A623"/>
+        <rect x="23" y="52" width="7" height="8" rx="2" fill="#EF4444"/>
+        <circle cx="62" cy="74" r="13" fill="#0F2A4A"/>
+        <circle cx="62" cy="74" r="5.5" fill="#E2E8F0"/>
+        <circle cx="156" cy="74" r="13" fill="#0F2A4A"/>
+        <circle cx="156" cy="74" r="5.5" fill="#E2E8F0"/>
+      </svg>
+    </div>
+  </div>
+
+  <!-- Hero Content Grid -->
+  <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+      <!-- Left Hero Copy -->
+      <div class="lg:col-span-6 text-white space-y-6">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 backdrop-blur-sm text-xs sm:text-sm font-medium text-slate-100">
+          <span class="w-2 h-2 rounded-full bg-brand-green"></span>
+          <span>Samastipur's trusted family cab service</span>
+        </div>
+
+        <h1 class="text-4xl sm:text-5xl lg:text-[54px] font-extrabold tracking-tight leading-[1.12]">
+          Har Safar,<br />
+          <span class="text-brand-green">Apno Ke Sath.</span>
+        </h1>
+
+        <p class="text-slate-200 text-base sm:text-lg leading-relaxed max-w-xl">
+          Ghar se pickup, manzil tak drop. Safe, clean AC cabs with verified drivers for outstation trips, local rentals, airport transfers and hospital visits.
+        </p>
+
+        <!-- Three Trust Badges -->
+        <div class="flex flex-wrap items-center gap-3 pt-1">
+          <div class="inline-flex items-center gap-2 bg-white text-brand-navy text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-full shadow-sm">
+            <svg class="w-4 h-4 text-brand-green shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/></svg>
+            <span>Verified Drivers</span>
+          </div>
+          <div class="inline-flex items-center gap-2 bg-white text-brand-navy text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-full shadow-sm">
+            <svg class="w-4 h-4 text-brand-green shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12"/><path d="M6 8h12"/><path d="m6 13 8.5 8"/><path d="M6 13h3"/><path d="M9 13c6.667 0 6.667-10 0-10"/></svg>
+            <span>No Hidden Charges</span>
+          </div>
+          <div class="inline-flex items-center gap-2 bg-white text-brand-navy text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-full shadow-sm">
+            <svg class="w-4 h-4 text-brand-green shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            <span>Doorstep Pickup</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Booking Card -->
+      <div id="booking-widget" class="lg:col-span-6 lg:pl-6">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-100 overflow-hidden max-w-lg mx-auto lg:ml-auto">
+          <!-- Service Tabs -->
+          <div class="grid grid-cols-4 bg-brand-light border-b border-slate-200/70" role="tablist" aria-label="Trip Type">
+            <button type="button" role="tab" aria-selected="true" data-booking-tab="outstation" class="py-3.5 px-2 text-center bg-white text-brand-navy border-t-4 border-t-brand-green font-semibold text-xs sm:text-[13px] transition-colors flex flex-col items-center gap-1">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19 8 5"/><path d="M16 5l4 14"/><path d="M12 6v2"/><path d="M12 11v2"/><path d="M12 16v2"/></svg>
+              <span>Outstation</span>
+            </button>
+            <button type="button" role="tab" aria-selected="false" data-booking-tab="local" class="py-3.5 px-2 text-center bg-brand-light text-slate-500 border-t-4 border-t-transparent text-xs sm:text-[13px] hover:text-brand-navy transition-colors flex flex-col items-center gap-1">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="18" rx="1"/><rect x="14" y="9" width="7" height="12" rx="1"/></svg>
+              <span>Local</span>
+            </button>
+            <button type="button" role="tab" aria-selected="false" data-booking-tab="airport" class="py-3.5 px-2 text-center bg-brand-light text-slate-500 border-t-4 border-t-transparent text-xs sm:text-[13px] hover:text-brand-navy transition-colors flex flex-col items-center gap-1">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg>
+              <span>Airport</span>
+            </button>
+            <button type="button" role="tab" aria-selected="false" data-booking-tab="special_assist" class="py-3.5 px-1 text-center bg-brand-light text-slate-500 border-t-4 border-t-transparent text-xs sm:text-[13px] hover:text-brand-navy transition-colors flex flex-col items-center gap-1">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+              <span>Special Assist</span>
+            </button>
+          </div>
+
+          <form id="booking-form" method="get" action="{% url 'core:search' %}" class="p-5 sm:p-6 space-y-4">
+            <input type="hidden" id="booking-service-type" name="trip_type" value="outstation" />
+
+            <!-- One Way / Round Trip Radios -->
+            <div class="flex items-center gap-6 text-sm font-medium text-brand-navy">
+              <label class="inline-flex items-center gap-2 cursor-pointer">
+                <input type="radio" name="trip_mode" value="one_way" checked class="w-4 h-4 accent-brand-green" />
+                <span>One Way</span>
+              </label>
+              <label class="inline-flex items-center gap-2 cursor-pointer">
+                <input type="radio" name="trip_mode" value="round_trip" class="w-4 h-4 accent-brand-green" />
+                <span>Round Trip</span>
+              </label>
+            </div>
+
+            <!-- Pickup & Drop with Swap -->
+            <div class="relative space-y-3">
+              <div class="flex items-center gap-3 rounded-xl border border-slate-200 px-3.5 py-2.5 focus-within:border-brand-green focus-within:ring-2 focus-within:ring-brand-green/20 bg-white">
+                <div class="w-9 h-9 rounded-lg bg-brand-green/10 text-brand-green flex items-center justify-center shrink-0">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                </div>
+                <div class="flex-1 min-w-0">
+                  <label for="pickup-from" class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400">Pickup From</label>
+                  <input id="pickup-from" name="pickup" type="text" value="Maheshpati, Ujiarpur" placeholder="Maheshpati, Ujiarpur" class="w-full text-sm font-semibold text-brand-navy placeholder:text-slate-400 focus:outline-none bg-transparent" required />
+                </div>
+              </div>
+
+              <button type="button" id="swap-locations" aria-label="Swap pickup and drop locations" class="absolute right-4 top-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-full bg-brand-navy text-white flex items-center justify-center shadow-md hover:bg-brand-green transition-all duration-200">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></svg>
+              </button>
+
+              <div class="flex items-center gap-3 rounded-xl border border-slate-200 px-3.5 py-2.5 focus-within:border-brand-green focus-within:ring-2 focus-within:ring-brand-green/20 bg-white">
+                <div class="w-9 h-9 rounded-lg bg-brand-green/10 text-brand-green flex items-center justify-center shrink-0">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" x2="4" y1="22" y2="15"/></svg>
+                </div>
+                <div class="flex-1 min-w-0">
+                  <label for="drop-to" class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400">Drop To</label>
+                  <input id="drop-to" name="drop" type="text" value="Patna Airport" placeholder="Patna / Darbhanga / Deoghar" class="w-full text-sm font-semibold text-brand-navy placeholder:text-slate-400 focus:outline-none bg-transparent" required />
+                </div>
+              </div>
+            </div>
+
+            <!-- Date & Time -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="flex items-center gap-2.5 rounded-xl border border-slate-200 px-3 py-2.5 focus-within:border-brand-green">
+                <div class="w-8 h-8 rounded-lg bg-brand-green/10 text-brand-green flex items-center justify-center shrink-0">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+                </div>
+                <div class="flex-1 min-w-0">
+                  <label for="pickup-date" class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400">Pickup Date</label>
+                  <input id="pickup-date" name="date" type="date" value="{{ default_pickup_date }}" class="w-full text-xs sm:text-sm font-semibold text-brand-navy focus:outline-none bg-transparent" required />
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2.5 rounded-xl border border-slate-200 px-3 py-2.5 focus-within:border-brand-green">
+                <div class="w-8 h-8 rounded-lg bg-brand-green/10 text-brand-green flex items-center justify-center shrink-0">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                </div>
+                <div class="flex-1 min-w-0">
+                  <label for="pickup-time" class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400">Pickup Time</label>
+                  <input id="pickup-time" name="time" type="time" value="06:30" class="w-full text-xs sm:text-sm font-semibold text-brand-navy focus:outline-none bg-transparent" required />
+                </div>
+              </div>
+            </div>
+
+            <!-- Submit -->
+            <button type="submit" class="w-full bg-brand-green hover:bg-brand-green-dark text-white font-bold text-base py-3.5 rounded-xl shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2">
+              <span>Search Cabs</span>
+              <span aria-hidden="true">&rarr;</span>
+            </button>
+
+            <!-- Or WhatsApp -->
+            <div class="text-center pt-1">
+              <a id="whatsapp-direct-link" href="https://wa.me/919835080380" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-xs sm:text-sm text-slate-500 hover:text-brand-navy transition-colors">
+                <span class="w-4 h-4 rounded-full bg-[#25D366] text-white inline-flex items-center justify-center text-[10px] font-bold">W</span>
+                <span>Or book instantly on <strong class="text-brand-green-dark font-semibold">WhatsApp</strong></span>
+              </a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. Overlapping Feature Strip -->
+<section class="relative z-20 -mt-12 sm:-mt-14 px-4 sm:px-6 lg:px-8">
+  <div class="max-w-7xl mx-auto">
+    <div class="bg-white rounded-2xl shadow-card border border-slate-100 p-5 sm:p-7 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div class="flex items-center gap-4">
+        <div class="w-12 h-12 rounded-xl bg-brand-navy text-brand-green flex items-center justify-center shrink-0">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        </div>
+        <div>
+          <h2 class="font-bold text-brand-navy text-sm sm:text-base">24×7 Available</h2>
+          <p class="text-xs sm:text-sm text-slate-500">Always a call away</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-4">
+        <div class="w-12 h-12 rounded-xl bg-brand-navy text-brand-green flex items-center justify-center shrink-0">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        </div>
+        <div>
+          <h2 class="font-bold text-brand-navy text-sm sm:text-base">Ghar Se Ghar Tak</h2>
+          <p class="text-xs sm:text-sm text-slate-500">Doorstep pickup &amp; drop</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-4">
+        <div class="w-12 h-12 rounded-xl bg-brand-navy text-brand-green flex items-center justify-center shrink-0">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12"/><path d="M6 8h12"/><path d="m6 13 8.5 8"/><path d="M6 13h3"/><path d="M9 13c6.667 0 6.667-10 0-10"/></svg>
+        </div>
+        <div>
+          <h2 class="font-bold text-brand-navy text-sm sm:text-base">Transparent Fares</h2>
+          <p class="text-xs sm:text-sm text-slate-500">Per-km rates, told upfront</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-4">
+        <div class="w-12 h-12 rounded-xl bg-brand-navy text-brand-green flex items-center justify-center shrink-0">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+        </div>
+        <div>
+          <h2 class="font-bold text-brand-navy text-sm sm:text-base">Senior &amp; Medical Care</h2>
+          <p class="text-xs sm:text-sm text-slate-500">Driver assistance included</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
