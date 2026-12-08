@@ -188,8 +188,13 @@
 
         <div class="pt-4 flex items-center justify-between gap-2">
           <div>
-            <span class="block text-[10px] uppercase tracking-wider text-slate-400 font-medium">Starting from</span>
-            <span class="text-lg font-extrabold text-brand-navy">&#8377;{{ vehicle.rate_per_km }}<span class="text-xs font-medium text-slate-500">/km</span></span>
+            {% if vehicle.rate_per_km > 0 %}
+              <span class="block text-[10px] uppercase tracking-wider text-slate-400 font-medium">Starting from</span>
+              <span class="text-lg font-extrabold text-brand-navy">&#8377;{{ vehicle.rate_per_km }}<span class="text-xs font-medium text-slate-500">/km</span></span>
+            {% else %}
+              <span class="block text-[10px] uppercase tracking-wider text-slate-400 font-medium">Pricing</span>
+              <span class="text-sm font-extrabold text-brand-orange">Fare on call</span>
+            {% endif %}
           </div>
           {% if vehicle.is_available %}
             <a

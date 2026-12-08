@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block title %}Track Your Booking | GharTak Cab{% endblock %}
+
+{% block content %}
+<section class="py-10 sm:py-14 bg-brand-light min-h-[75vh]">
+  <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+    <div class="text-center space-y-2">
+      <span class="text-xs font-bold uppercase tracking-widest text-brand-green">Live Status</span>
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-brand-navy">
+        Track Your <span class="text-brand-green">Booking</span>
+      </h1>
+      <p class="text-sm text-slate-500">Enter your Booking ID and 10-digit mobile number to check ride status and driver details.</p>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow-soft border border-slate-200 p-6 sm:p-8">
+      <form method="post" novalidate class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
+        {% csrf_token %}
+        <div>
+          <label for="id_booking_code" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Booking ID</label>
+          <input id="id_booking_code" name="booking_code" type="text" value="{{ form.booking_code.value|default:'' }}" placeholder="e.g. GT-261209-0001" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm font-semibold text-brand-navy uppercase focus:outline-none focus:border-brand-green" required />
+          {% if form.booking_code.errors %}<p class="text-xs text-red-600 mt-1">{{ form.booking_code.errors.0 }}</p>{% endif %}
+        </div>
+
+        <div>
+          <label for="id_track_phone" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Mobile Number</label>
+          <input id="id_track_phone" name="phone" type="tel" inputmode="numeric" value="{{ form.phone.value|default:'' }}" placeholder="9835080380" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm font-semibold text-brand-navy focus:outline-none focus:border-brand-green" required />
+          {% if form.phone.errors %}<p class="text-xs text-red-600 mt-1">{{ form.phone.errors.0 }}</p>{% endif %}
+        </div>
+
+        <button type="submit" class="bg-brand-green hover:bg-brand-green-dark text-white font-bold text-sm py-3 px-5 rounded-xl shadow-sm transition-colors">
+          Track Status &rarr;
+        </button>
+      </form>
+    </div>
+
+    {% if not_found %}
+    <div class="bg-amber-50 border border-amber-200 text-amber-900 rounded-2xl p-5 text-sm text-center">
+      No booking found matching that Booking ID and mobile number. Please verify and try again or call <strong>+91 98350 80380</strong>.
+    </div>
+    {% endif %}
+
+    {% if booking %}
+    <div class="bg-white rounded-2xl shadow-card border border-slate-100 p-6 sm:p-8 space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Booking ID</span>
+          <h2 class="text-xl font-extrabold text-brand-navy">{{ booking.booking_code }}</h2>
+        </div>
+        <span class="px-3.5 py-1.5 rounded-full text-xs font-bold uppercase {% if booking.status == 'cancelled' or booking.status == 'not_interested' %}bg-red-100 text-red-700{% elif booking.status == 'completed' %}bg-brand-green/20 text-brand-green-dark{% else %}bg-brand-navy text-white{% endif %}">
+          {{ booking.get_status_display }}
+        </span>
+      </div>
+
+      {% if booking.status != 'cancelled' and booking.status != 'not_interested' %}
+      <!-- 6-Step Progress Bar -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+        {% for step_key, step_label in status_steps %}
+        <div class="rounded-xl p-2.5 border text-center {% if forloop.counter0 <= current_step_idx %}bg-brand-green/10 border-brand-green text-brand-navy{% else %}bg-slate-50 border-slate-200 text-slate-400{% endif %}">
+          <span class="block text-[11px] font-extrabold">{{ forloop.counter }}</span>
+          <span class="block text-[11px] font-semibold mt-0.5 leading-tight">{{ step_label }}</span>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm bg-brand-light rounded-xl p-4">
+        <div><strong class="text-brand-navy">Route:</strong> {{ booking.pickup }} {% if booking.drop %}&rarr; {{ booking.drop }}{% endif %}</div>
+        <div><strong class="text-brand-navy">Vehicle:</strong> {{ booking.vehicle.name }}</div>
+        <div><strong class="text-brand-navy">Date &amp; Time:</strong> {{ booking.date|date:"d M Y" }} at {{ booking.time|time:"h:i A" }}</div>
+        <div>
+          <strong class="text-brand-navy">Confirmed Fare:</strong>
+          {% if show_final_fare %}
+            <span class="font-extrabold text-brand-green-dark">&#8377;{{ booking.final_fare }}</span>
+          {% else %}
+            <span class="text-slate-600">Fare discussed on call</span>
+          {% endif %}
+        </div>
+        {% if booking.distance_km %}
+        <div><strong class="text-brand-navy">Distance:</strong> {{ booking.distance_km }} km{% if booking.duration_text %} ({{ booking.duration_text }}){% endif %}</div>
+        {% endif %}
+      </div>
+
+      {% if booking.driver_name %}
+      <div class="rounded-xl bg-brand-navy text-white p-5 space-y-2">
+        <span class="text-xs font-bold uppercase tracking-widest text-brand-green">Assigned Driver Details</span>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm pt-1">
+          <div><span class="text-slate-300 block text-xs">Driver Name</span><strong>{{ booking.driver_name }}</strong></div>
+          <div><span class="text-slate-300 block text-xs">Driver Mobile</span><a href="tel:+91{{ booking.driver_phone }}" class="font-bold text-brand-green hover:underline">+91 {{ booking.driver_phone }}</a></div>
+          <div><span class="text-slate-300 block text-xs">Cab Number</span><strong>{{ booking.vehicle_number|default:"Assigned" }}</strong></div>
+        </div>
+      </div>
+      {% else %}
+      <p class="text-xs text-slate-500">
+        Driver details will appear here as soon as our Samastipur dispatch desk assigns your cab.
+      </p>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

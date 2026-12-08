@@ -1,8 +1,23 @@
 {% extends "base.html" %}
+{% load static %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+{% endblock %}
 
 {% block content %}
   {% include "core/partials/_hero.html" %}
   {% include "core/partials/_services_fleet.html" %}
   {% include "core/partials/_assist_routes.html" %}
   {% include "core/partials/_steps_testimonials_cta.html" %}
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script>
+  window.GHARTAK_HERO_STATE = {{ hero_state_json|safe }};
+  window.GHARTAK_AIRPORTS = {{ airport_coords_json|safe }};
+</script>
+<script src="{% static 'js/maps.js' %}"></script>
+<script src="{% static 'js/booking.js' %}"></script>
 {% endblock %}

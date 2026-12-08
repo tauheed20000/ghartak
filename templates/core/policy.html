@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block title %}{{ policy.title }} | GharTak Cab{% endblock %}
+
+{% block content %}
+<section class="py-12 sm:py-16 bg-brand-light min-h-[70vh]">
+  <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="bg-white rounded-2xl shadow-soft border border-slate-200 p-6 sm:p-10 space-y-6">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-widest text-brand-green">GharTak Cab Policies</span>
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-brand-navy mt-1">{{ policy.title }}</h1>
+      </div>
+      <ul class="space-y-3 text-sm text-slate-600 list-disc list-inside leading-relaxed">
+        {% for item in policy.items %}
+          <li>{{ item }}</li>
+        {% endfor %}
+      </ul>
+      <div class="pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+        <span>Need help? Call +91 98350 80380</span>
+        <a href="{% url 'core:home' %}" class="font-semibold text-brand-navy hover:text-brand-green">&larr; Back to Home</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

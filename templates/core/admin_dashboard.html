@@ -1,0 +1,120 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Staff Dashboard | GharTak Admin</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: 'Poppins', sans-serif; background-color: #F5F8FB; color: #1E293B; }
+  </style>
+</head>
+<body class="min-h-screen">
+  <header class="bg-[#0F2A4A] text-white shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="bg-white rounded-lg px-2 py-1">
+          <img src="{% static 'images/logo.png' %}" alt="GharTak" class="h-8 w-auto" />
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-extrabold leading-tight">GharTak Staff Dashboard</h1>
+          <p class="text-[11px] text-slate-300">Operations &amp; Call Desk &middot; {{ today|date:"d M Y" }}</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-3 text-xs font-semibold">
+        <a href="/admin/core/booking/" class="bg-[#6CC024] text-[#0F2A4A] px-3.5 py-2 rounded-xl hover:opacity-90">All Bookings</a>
+        <a href="/admin/" class="border border-white/25 px-3.5 py-2 rounded-xl hover:bg-white/10">Django Admin</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+    <!-- 5 KPI Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+        <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Today's Requests</span>
+        <p class="text-3xl font-extrabold text-[#0F2A4A] mt-2">{{ todays_requests }}</p>
+      </div>
+      <div class="bg-white rounded-2xl border border-red-200 p-5 shadow-sm">
+        <span class="text-xs font-bold uppercase tracking-wider text-red-500">Pending Calls</span>
+        <p class="text-3xl font-extrabold text-red-600 mt-2">{{ pending_calls_count }}</p>
+      </div>
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+        <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Confirmed Rides</span>
+        <p class="text-3xl font-extrabold text-[#0F2A4A] mt-2">{{ confirmed_rides_count }}</p>
+      </div>
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+        <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Completed Rides</span>
+        <p class="text-3xl font-extrabold text-[#6CC024] mt-2">{{ completed_rides_count }}</p>
+      </div>
+      <div class="bg-[#0F2A4A] text-white rounded-2xl p-5 shadow-md">
+        <span class="text-xs font-bold uppercase tracking-wider text-[#6CC024]">Month Final Fare</span>
+        <p class="text-3xl font-extrabold mt-2">&#8377;{{ month_total_fare }}</p>
+      </div>
+    </div>
+
+    <!-- Pending Calls Queue -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-[#0F2A4A]">Pending Call Queue (New Requests)</h2>
+          <p class="text-xs text-slate-500">Requests older than 15 minutes are highlighted in red.</p>
+        </div>
+        <a href="/admin/core/booking/?status__exact=new_request" class="text-xs font-bold text-[#0F2A4A] hover:underline">Manage in Admin &rarr;</a>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs sm:text-sm">
+          <thead class="bg-slate-50 text-slate-500 uppercase text-[11px] font-bold">
+            <tr>
+              <th class="px-4 py-3">Booking ID</th>
+              <th class="px-4 py-3">Customer</th>
+              <th class="px-4 py-3">Route</th>
+              <th class="px-4 py-3">Date &amp; Time</th>
+              <th class="px-4 py-3">Cab</th>
+              <th class="px-4 py-3">Created</th>
+              <th class="px-4 py-3">Actions</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            {% for b in recent_pending %}
+            <tr class="{% if b.created_at <= overdue_cutoff %}bg-red-50 text-red-950{% else %}hover:bg-slate-50{% endif %}">
+              <td class="px-4 py-3 font-bold">
+                <a href="/admin/core/booking/{{ b.id }}/change/" class="text-[#0F2A4A] hover:underline">{{ b.booking_code }}</a>
+                {% if b.created_at <= overdue_cutoff %}
+                  <span class="ml-1 inline-block bg-red-600 text-white text-[10px] px-1.5 py-0.5 rounded font-bold">15m+</span>
+                {% endif %}
+              </td>
+              <td class="px-4 py-3">
+                <div class="font-semibold">{{ b.name }}</div>
+                <div class="text-xs text-slate-500">+91 {{ b.phone }}</div>
+              </td>
+              <td class="px-4 py-3">
+                <div>{{ b.pickup }}{% if b.drop %} &rarr; {{ b.drop }}{% endif %}</div>
+                {% if b.distance_km %}<div class="text-xs text-slate-500">{{ b.distance_km }} km</div>{% endif %}
+              </td>
+              <td class="px-4 py-3">{{ b.date|date:"d M" }} &middot; {{ b.time|time:"h:i A" }}</td>
+              <td class="px-4 py-3">{{ b.vehicle.name }}</td>
+              <td class="px-4 py-3 text-xs">{{ b.created_at|timesince }} ago</td>
+              <td class="px-4 py-3">
+                <div class="flex flex-wrap gap-2">
+                  <a href="tel:+91{{ b.phone }}" class="bg-[#0F2A4A] text-white text-xs font-bold px-2.5 py-1 rounded-lg">Call</a>
+                  <a href="https://wa.me/91{{ b.phone }}" target="_blank" rel="noopener noreferrer" class="bg-[#25D366] text-white text-xs font-bold px-2.5 py-1 rounded-lg">WhatsApp</a>
+                  <a href="/admin/core/booking/{{ b.id }}/change/" class="border border-slate-300 text-[#0F2A4A] text-xs font-semibold px-2.5 py-1 rounded-lg bg-white">Edit</a>
+                </div>
+              </td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="7" class="px-6 py-8 text-center text-slate-500">All new requests have been called!</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

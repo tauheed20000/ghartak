@@ -1,6 +1,15 @@
 from django.core.management.base import BaseCommand
 
-from core.models import ChatFAQ, Enquiry, Route, Testimonial, Vehicle
+from core.models import (
+    AirportFare,
+    ChatFAQ,
+    Enquiry,
+    FareSettings,
+    LocalPackage,
+    Route,
+    Testimonial,
+    Vehicle,
+)
 
 
 class Command(BaseCommand):
@@ -17,7 +26,7 @@ class Command(BaseCommand):
                 'bags': 4,
                 'ac': True,
                 'fuel': 'CNG',
-                'rate_per_km': 14,
+                'rate_per_km': 0,
                 'is_available': True,
                 'is_featured': True,
                 'display_order': 1,
@@ -31,7 +40,7 @@ class Command(BaseCommand):
                 'bags': 3,
                 'ac': True,
                 'fuel': 'CNG',
-                'rate_per_km': 11,
+                'rate_per_km': 0,
                 'is_available': True,
                 'is_featured': False,
                 'display_order': 2,
@@ -45,7 +54,7 @@ class Command(BaseCommand):
                 'bags': 2,
                 'ac': True,
                 'fuel': 'CNG',
-                'rate_per_km': 10,
+                'rate_per_km': 0,
                 'is_available': True,
                 'is_featured': False,
                 'display_order': 3,
@@ -59,7 +68,7 @@ class Command(BaseCommand):
                 'bags': 10,
                 'ac': True,
                 'fuel': 'Diesel',
-                'rate_per_km': 24,
+                'rate_per_km': 0,
                 'is_available': False,
                 'is_featured': False,
                 'display_order': 4,
@@ -67,6 +76,54 @@ class Command(BaseCommand):
         ]
         for data in vehicles:
             Vehicle.objects.update_or_create(slug=data['slug'], defaults=data)
+
+        FareSettings.objects.get_or_create(
+            pk=1,
+            defaults={
+                'min_km_one_way': 0,
+                'min_km_per_day_round_trip': 0,
+                'driver_allowance_per_day': 0,
+                'night_charge': 0,
+                'special_assist_fee': 0,
+            },
+        )
+
+        package_defs = [
+            ('4hr-40km', '4 hr / 40 km', 4, 40),
+            ('8hr-80km', '8 hr / 80 km', 8, 80),
+            ('12hr-120km', '12 hr / 120 km', 12, 120),
+        ]
+        airport_defs = [
+            ('Patna Airport', 'PAT', 25.5913, 85.0880),
+            ('Darbhanga Airport', 'DBR', 26.1924, 85.9182),
+        ]
+        for v in Vehicle.objects.all():
+            for code, name, hours, max_km in package_defs:
+                LocalPackage.objects.update_or_create(
+                    code=code,
+                    vehicle=v,
+                    defaults={
+                        'name': name,
+                        'hours': hours,
+                        'max_km': max_km,
+                        'price': 0,
+                        'extra_km_rate': 0,
+                        'extra_hour_rate': 0,
+                        'is_active': True,
+                    },
+                )
+            for ap_name, ap_code, ap_lat, ap_lng in airport_defs:
+                AirportFare.objects.update_or_create(
+                    airport_code=ap_code,
+                    vehicle=v,
+                    defaults={
+                        'airport_name': ap_name,
+                        'airport_lat': ap_lat,
+                        'airport_lng': ap_lng,
+                        'fixed_price': 0,
+                        'is_active': True,
+                    },
+                )
 
         routes = [
             {
@@ -317,6 +374,8 @@ class Command(BaseCommand):
         self.stdout.write(
             self.style.SUCCESS(
                 f'Seeded {Vehicle.objects.count()} vehicles, '
+                f'{LocalPackage.objects.count()} local packages, '
+                f'{AirportFare.objects.count()} airport fares, '
                 f'{Route.objects.count()} routes, '
                 f'{Testimonial.objects.count()} testimonials, '
                 f'{Enquiry.objects.count()} enquiry, and '

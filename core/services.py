@@ -53,27 +53,42 @@ def find_matching_route(pickup, drop):
 
 
 def calculate_fare(route, trip_mode, vehicle):
-    """Return (effective_distance_km, estimated_fare) or (None, None) when route is unknown."""
+    """Return (effective_distance_km, estimated_fare) or (None, None) when route/rate is unknown."""
     if route is None or vehicle is None:
         return None, None
     multiplier = 2 if trip_mode == 'round_trip' else 1
     effective_distance = route.distance_km * multiplier
+    if vehicle.rate_per_km <= 0:
+        return effective_distance, None
     return effective_distance, effective_distance * vehicle.rate_per_km
 
 
 def build_booking_whatsapp_url(booking):
     """Build a pre-filled WhatsApp click-to-chat URL for a confirmed booking."""
     fare_line = f'₹{booking.estimated_fare:,}' if booking.estimated_fare else 'Fare on call'
+    mode_str = booking.get_trip_mode_display() if booking.trip_type != 'local' else 'Local Package'
     lines = [
-        f'Namaste GharTak Cab! New Booking Request ({booking.booking_code})',
-        f'Customer: {booking.name} (+91 {booking.phone})',
-        f'Service: {booking.get_trip_type_display()} ({booking.get_trip_mode_display()})',
-        f'Vehicle: {booking.vehicle.name}',
+        f'Namaste GharTak Cab! Booking Confirmation ({booking.booking_code})',
+        f'Name: {booking.name} (+91 {booking.phone})',
+        f'Service: {booking.get_trip_type_display()} ({mode_str})',
+        f'Cab: {booking.vehicle.name} ({booking.passengers} Passengers)',
         f'Pickup: {booking.pickup}',
-        f'Drop: {booking.drop}',
-        f'Date & Time: {booking.date.strftime("%d %b %Y")} at {booking.time.strftime("%I:%M %p")}',
-        f'Estimated Fare: {fare_line}',
     ]
+    if booking.exact_address:
+        lines.append(f'Pickup Landmark: {booking.exact_address}')
+    if booking.drop:
+        lines.append(f'Drop: {booking.drop}')
+    elif booking.local_package:
+        lines.append(f'Package: {booking.local_package.name}')
+    if booking.distance_km:
+        lines.append(f'Distance: {booking.distance_km} km ({booking.duration_text or "approx"})')
+    date_line = f'Date & Time: {booking.date.strftime("%d %b %Y")} at {booking.time.strftime("%I:%M %p")}'
+    if booking.return_date:
+        date_line += f' (Return: {booking.return_date.strftime("%d %b %Y")})'
+    lines.append(date_line)
+    if booking.special_assist_options:
+        lines.append(f'Special Assist: {", ".join(booking.special_assist_options)}')
+    lines.append(f'Estimated Fare: {fare_line}')
     if booking.notes:
         lines.append(f'Notes: {booking.notes}')
     return f'https://wa.me/{WHATSAPP_NUMBER}?text={quote("\n".join(lines))}'

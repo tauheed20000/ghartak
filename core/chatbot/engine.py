@@ -5,6 +5,7 @@ from datetime import date, datetime, timedelta
 from django.core.exceptions import ValidationError
 
 from core.models import Booking, ChatFAQ, Enquiry, Route, Vehicle
+from core.notifications import notify_owner_email, notify_owner_whatsapp
 from core.services import (
     WHATSAPP_NUMBER,
     build_booking_whatsapp_url,
@@ -619,7 +620,7 @@ def _handle_booking_flow(message, session, state):
         phone_digits = normalize_indian_phone(clean)
         vehicle = Vehicle.objects.filter(id=data.get('vehicle_id'), is_available=True).first() or Vehicle.objects.filter(is_available=True).first()
         matched_route = find_matching_route(data['pickup'], data['drop'])
-        _, est_fare = calculate_fare(matched_route, data['trip_mode'], vehicle)
+        eff_dist, est_fare = calculate_fare(matched_route, data['trip_mode'], vehicle)
 
         booking = Booking.objects.create(
             trip_type=data['trip_type'],
@@ -628,13 +629,17 @@ def _handle_booking_flow(message, session, state):
             drop=data['drop'],
             date=date.fromisoformat(data['date']),
             time=datetime.strptime(data['time'], '%H:%M').time(),
+            distance_km=eff_dist,
+            duration_text=matched_route.duration_text if matched_route else '',
             name=data['name'],
             phone=phone_digits,
             vehicle=vehicle,
             estimated_fare=est_fare,
-            status='pending',
+            status='new_request',
             source='chatbot',
         )
+        notify_owner_email(booking)
+        notify_owner_whatsapp(booking)
         _reset_flow(session, state)
 
         fare_text = f'₹{booking.estimated_fare}' if booking.estimated_fare else _t(lang, 'Call pe confirm hoga', 'Fare on call')

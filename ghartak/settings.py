@@ -134,6 +134,32 @@ STATIC_ROOT = BASE_DIR / 'staticfiles'
 MEDIA_URL = 'media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
+CACHES = {
+    'default': {
+        'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
+        'LOCATION': 'ghartak-default-cache',
+    }
+}
+
+# Maps & Location Provider Configuration
+MAPS_PROVIDER = os.getenv('MAPS_PROVIDER', 'osm').strip().lower()
+MAPS_API_KEY = os.getenv('MAPS_API_KEY', '').strip()
+
+# Payment Configuration (Razorpay placeholder)
+PAYMENT_ONLINE_ENABLED = os.getenv('PAYMENT_ONLINE_ENABLED', 'False').lower() in ('1', 'true', 'yes')
+RAZORPAY_KEY_ID = os.getenv('RAZORPAY_KEY_ID', '').strip()
+RAZORPAY_KEY_SECRET = os.getenv('RAZORPAY_KEY_SECRET', '').strip()
+
+# Email Configuration for Owner Booking Alerts
+EMAIL_BACKEND = os.getenv('EMAIL_BACKEND', 'django.core.mail.backends.console.EmailBackend')
+EMAIL_HOST = os.getenv('EMAIL_HOST', '')
+EMAIL_PORT = int(os.getenv('EMAIL_PORT', '587') or 587)
+EMAIL_HOST_USER = os.getenv('EMAIL_HOST_USER', '')
+EMAIL_HOST_PASSWORD = os.getenv('EMAIL_HOST_PASSWORD', '')
+EMAIL_USE_TLS = os.getenv('EMAIL_USE_TLS', 'True').lower() in ('1', 'true', 'yes')
+DEFAULT_FROM_EMAIL = os.getenv('DEFAULT_FROM_EMAIL', 'noreply@ghartakcab.com')
+OWNER_NOTIFICATION_EMAIL = os.getenv('OWNER_NOTIFICATION_EMAIL', 'info@ghartakcab.com')
+
 # Chatbot AI Fallback Configuration (OFF by default)
 CHATBOT_AI_ENABLED = os.getenv('CHATBOT_AI_ENABLED', 'False').lower() in ('1', 'true', 'yes')
 CHATBOT_AI_PROVIDER = os.getenv('CHATBOT_AI_PROVIDER', 'gemini').strip().lower()

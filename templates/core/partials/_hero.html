@@ -20,26 +20,19 @@
   <!-- Sunrise, Hills, Road, and White Car Illustration -->
   <div class="absolute inset-x-0 bottom-0 pointer-events-none select-none" aria-hidden="true">
     <svg class="w-full h-44 sm:h-56 lg:h-64" viewBox="0 0 1440 260" preserveAspectRatio="none" fill="none">
-      <!-- Sun Glow and Disc -->
       <circle cx="705" cy="188" r="95" fill="#F5A623" fill-opacity="0.18"/>
       <circle cx="705" cy="188" r="56" fill="#F5A623" fill-opacity="0.88"/>
-      <!-- Birds -->
       <path d="M775 112 Q782 105 789 112 Q796 105 803 112" stroke="#091B30" stroke-width="2" stroke-linecap="round" opacity="0.55"/>
       <path d="M812 128 Q817 123 822 128 Q827 123 832 128" stroke="#091B30" stroke-width="1.8" stroke-linecap="round" opacity="0.5"/>
-      <!-- Back Green Hills -->
       <path d="M0 198 Q240 132 520 176 Q820 218 1120 156 Q1310 128 1440 162 L1440 260 L0 260 Z" fill="#2F6616"/>
-      <!-- Village House Silhouettes -->
       <path d="M90 178 L112 162 L134 178 V198 H90 Z" fill="#1D4410" opacity="0.7"/>
       <path d="M148 182 L166 170 L184 182 V198 H148 Z" fill="#1D4410" opacity="0.65"/>
       <circle cx="222" cy="166" r="14" fill="#234F12" opacity="0.8"/>
       <rect x="220" y="178" width="4" height="16" fill="#18360D"/>
-      <!-- Front Bright Green Hills -->
       <path d="M0 212 Q320 166 680 202 Q1040 232 1440 182 L1440 260 L0 260 Z" fill="#58A81E"/>
-      <!-- Asphalt Road -->
       <path d="M0 228 Q520 200 980 214 Q1240 222 1440 206 L1440 260 L0 260 Z" fill="#132234"/>
       <path d="M0 245 Q520 218 980 232 Q1240 240 1440 224" stroke="#E2E8F0" stroke-width="3" stroke-dasharray="18 16" opacity="0.85"/>
     </svg>
-    <!-- Crisp White Family MPV Car on Road -->
     <div class="absolute bottom-7 left-1/2 -translate-x-1/2 sm:left-[47%] animate-car-idle">
       <svg class="w-40 sm:w-52 h-auto drop-shadow-xl" viewBox="0 0 220 96" fill="none">
         <ellipse cx="110" cy="84" rx="86" ry="6" fill="#091B30" fill-opacity="0.45"/>
@@ -58,9 +51,9 @@
 
   <!-- Hero Content Grid -->
   <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-start">
       <!-- Left Hero Copy -->
-      <div class="lg:col-span-6 text-white space-y-6">
+      <div class="lg:col-span-6 text-white space-y-6 lg:pt-6">
         <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 backdrop-blur-sm text-xs sm:text-sm font-medium text-slate-100">
           <span class="w-2 h-2 rounded-full bg-brand-green"></span>
           <span>Samastipur's trusted family cab service</span>
@@ -93,103 +86,279 @@
       </div>
 
       <!-- Right Booking Card -->
-      <div id="booking-widget" class="lg:col-span-6 lg:pl-6">
-        <div class="bg-white rounded-2xl shadow-2xl border border-slate-100 overflow-hidden max-w-lg mx-auto lg:ml-auto">
+      <div id="booking-widget" class="lg:col-span-6 lg:pl-4">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-100 overflow-visible max-w-xl mx-auto lg:ml-auto">
           <!-- Service Tabs -->
-          <div class="grid grid-cols-4 bg-brand-light border-b border-slate-200/70" role="tablist" aria-label="Trip Type">
+          <div class="grid grid-cols-4 bg-brand-light border-b border-slate-200/70 rounded-t-2xl overflow-hidden" role="tablist" aria-label="Trip Type">
             <button type="button" role="tab" aria-selected="true" data-booking-tab="outstation" class="py-3.5 px-2 text-center bg-white text-brand-navy border-t-4 border-t-brand-green font-semibold text-xs sm:text-[13px] transition-colors flex flex-col items-center gap-1">
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19 8 5"/><path d="M16 5l4 14"/><path d="M12 6v2"/><path d="M12 11v2"/><path d="M12 16v2"/></svg>
+              <!-- Proper Lucide Route Icon -->
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="6" cy="19" r="3"/>
+                <path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/>
+                <circle cx="18" cy="5" r="3"/>
+              </svg>
               <span>Outstation</span>
             </button>
             <button type="button" role="tab" aria-selected="false" data-booking-tab="local" class="py-3.5 px-2 text-center bg-brand-light text-slate-500 border-t-4 border-t-transparent text-xs sm:text-[13px] hover:text-brand-navy transition-colors flex flex-col items-center gap-1">
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="18" rx="1"/><rect x="14" y="9" width="7" height="12" rx="1"/></svg>
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="18" rx="1"/><rect x="14" y="9" width="7" height="12" rx="1"/></svg>
               <span>Local</span>
             </button>
             <button type="button" role="tab" aria-selected="false" data-booking-tab="airport" class="py-3.5 px-2 text-center bg-brand-light text-slate-500 border-t-4 border-t-transparent text-xs sm:text-[13px] hover:text-brand-navy transition-colors flex flex-col items-center gap-1">
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg>
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg>
               <span>Airport</span>
             </button>
             <button type="button" role="tab" aria-selected="false" data-booking-tab="special_assist" class="py-3.5 px-1 text-center bg-brand-light text-slate-500 border-t-4 border-t-transparent text-xs sm:text-[13px] hover:text-brand-navy transition-colors flex flex-col items-center gap-1">
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
               <span>Special Assist</span>
             </button>
           </div>
 
-          <form id="booking-form" method="get" action="{% url 'core:search' %}" class="p-5 sm:p-6 space-y-4">
-            <input type="hidden" id="booking-service-type" name="trip_type" value="outstation" />
+          <form id="booking-form" method="post" action="{% url 'core:booking_select' %}" novalidate class="p-5 sm:p-6 space-y-3.5">
+            {% csrf_token %}
+            <input type="hidden" id="booking-service-type" name="trip_type" value="{{ hero_state.trip_type }}" />
+            <input type="hidden" id="pickup-address" name="pickup_address" value="{{ hero_state.pickup_address }}" />
+            <input type="hidden" id="pickup-lat" name="pickup_lat" value="{{ hero_state.pickup_lat|default:'' }}" />
+            <input type="hidden" id="pickup-lng" name="pickup_lng" value="{{ hero_state.pickup_lng|default:'' }}" />
+            <input type="hidden" id="drop-address" name="drop_address" value="{{ hero_state.drop_address }}" />
+            <input type="hidden" id="drop-lat" name="drop_lat" value="{{ hero_state.drop_lat|default:'' }}" />
+            <input type="hidden" id="drop-lng" name="drop_lng" value="{{ hero_state.drop_lng|default:'' }}" />
 
-            <!-- One Way / Round Trip Radios -->
-            <div class="flex items-center gap-6 text-sm font-medium text-brand-navy">
-              <label class="inline-flex items-center gap-2 cursor-pointer">
-                <input type="radio" name="trip_mode" value="one_way" checked class="w-4 h-4 accent-brand-green" />
-                <span>One Way</span>
+            <!-- One Way / Round Trip Radios (hidden for Local) -->
+            <div id="trip-mode-row" class="flex items-center justify-between gap-4 text-sm font-medium text-brand-navy">
+              <div class="flex items-center gap-5">
+                <label class="inline-flex items-center gap-2 cursor-pointer">
+                  <input type="radio" name="trip_mode" value="one_way" {% if hero_state.trip_mode != 'round_trip' %}checked{% endif %} class="w-4 h-4 accent-brand-green" />
+                  <span>One Way</span>
+                </label>
+                <label class="inline-flex items-center gap-2 cursor-pointer">
+                  <input type="radio" name="trip_mode" value="round_trip" {% if hero_state.trip_mode == 'round_trip' %}checked{% endif %} class="w-4 h-4 accent-brand-green" />
+                  <span>Round Trip</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Airport Direction Toggle (shown only on Airport tab) -->
+            <div id="airport-direction-row" class="hidden bg-brand-light rounded-xl p-1.5 grid grid-cols-2 gap-1.5 text-xs font-semibold">
+              <label class="cursor-pointer text-center">
+                <input type="radio" name="airport_direction" value="to_airport" {% if hero_state.airport_direction != 'from_airport' %}checked{% endif %} class="sr-only peer" />
+                <span class="block py-2 rounded-lg peer-checked:bg-brand-navy peer-checked:text-white text-slate-600 transition-colors">To Airport (Drop)</span>
               </label>
-              <label class="inline-flex items-center gap-2 cursor-pointer">
-                <input type="radio" name="trip_mode" value="round_trip" class="w-4 h-4 accent-brand-green" />
-                <span>Round Trip</span>
+              <label class="cursor-pointer text-center">
+                <input type="radio" name="airport_direction" value="from_airport" {% if hero_state.airport_direction == 'from_airport' %}checked{% endif %} class="sr-only peer" />
+                <span class="block py-2 rounded-lg peer-checked:bg-brand-navy peer-checked:text-white text-slate-600 transition-colors">From Airport (Pickup)</span>
               </label>
             </div>
 
-            <!-- Pickup & Drop with Swap -->
-            <div class="relative space-y-3">
-              <div class="flex items-center gap-3 rounded-xl border border-slate-200 px-3.5 py-2.5 focus-within:border-brand-green focus-within:ring-2 focus-within:ring-brand-green/20 bg-white">
+            <!-- Airport Dropdown (dynamically positioned by JS inside Pickup or Drop slot) -->
+            <div id="airport-select-wrap" class="hidden">
+              <div class="flex items-center gap-3 rounded-xl border border-slate-200 px-3.5 py-2.5 focus-within:border-brand-green bg-white">
                 <div class="w-9 h-9 rounded-lg bg-brand-green/10 text-brand-green flex items-center justify-center shrink-0">
-                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg>
                 </div>
                 <div class="flex-1 min-w-0">
-                  <label for="pickup-from" class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400">Pickup From</label>
-                  <input id="pickup-from" name="pickup" type="text" value="Maheshpati, Ujiarpur" placeholder="Maheshpati, Ujiarpur" class="w-full text-sm font-semibold text-brand-navy placeholder:text-slate-400 focus:outline-none bg-transparent" required />
+                  <label for="airport-code-select" id="airport-select-label" class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400">Select Airport</label>
+                  <select id="airport-code-select" name="airport_code" class="w-full text-sm font-semibold text-brand-navy focus:outline-none bg-transparent">
+                    {% for code, label in airport_choices %}
+                      <option value="{{ code }}" {% if hero_state.airport_code == code %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                  </select>
                 </div>
               </div>
+            </div>
 
-              <button type="button" id="swap-locations" aria-label="Swap pickup and drop locations" class="absolute right-4 top-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-full bg-brand-navy text-white flex items-center justify-center shadow-md hover:bg-brand-green transition-all duration-200">
+            <!-- Pickup & Drop Location Search Stack -->
+            <div class="relative space-y-2.5">
+              <!-- Pickup Field -->
+              <div id="pickup-search-wrap" class="relative">
+                <div class="flex items-center gap-2.5 rounded-xl border {% if search_form.pickup.errors %}border-red-400{% else %}border-slate-200{% endif %} px-3 py-2 focus-within:border-brand-green focus-within:ring-2 focus-within:ring-brand-green/20 bg-white">
+                  <div class="w-9 h-9 rounded-lg bg-brand-green/10 text-brand-green flex items-center justify-center shrink-0">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                  </div>
+                  <div class="flex-1 min-w-0">
+                    <label for="pickup-from" class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400">Pickup From</label>
+                    <input
+                      id="pickup-from"
+                      name="pickup"
+                      type="text"
+                      autocomplete="off"
+                      value="{{ hero_state.pickup }}"
+                      placeholder="Maheshpatti, Ujiarpur"
+                      class="w-full text-sm font-semibold text-brand-navy placeholder:text-slate-400 placeholder:font-normal focus:outline-none bg-transparent"
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    id="use-current-location"
+                    title="Use my current location"
+                    class="inline-flex items-center gap-1 text-[11px] font-semibold text-brand-navy bg-brand-light hover:bg-brand-green/15 hover:text-brand-green-dark px-2.5 py-1.5 rounded-lg transition-colors shrink-0"
+                  >
+                    <span aria-hidden="true">📍</span>
+                    <span class="hidden sm:inline">Current</span>
+                  </button>
+                </div>
+
+                <!-- Autocomplete Dropdown -->
+                <div id="pickup-suggestions" class="hidden absolute left-0 right-0 top-full mt-1 z-30 bg-white rounded-xl shadow-2xl border border-slate-200 overflow-hidden"></div>
+
+                <div class="flex items-center justify-between px-1 pt-1">
+                  <button type="button" data-pick-map="pickup" class="text-[11px] font-semibold text-brand-green-dark hover:text-brand-navy transition-colors inline-flex items-center gap-1">
+                    <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" x2="9" y1="3" y2="18"/><line x1="15" x2="15" y1="6" y2="21"/></svg>
+                    <span>Pick on map</span>
+                  </button>
+                  <span id="pickup-status-badge" class="text-[10px] font-medium text-slate-400"></span>
+                </div>
+                <p id="pickup-error" class="text-xs text-red-600 font-medium mt-0.5 px-1 {% if not search_form.pickup.errors %}hidden{% endif %}">
+                  {% if search_form.pickup.errors %}{{ search_form.pickup.errors.0 }}{% endif %}
+                </p>
+              </div>
+
+              <!-- Swap Button -->
+              <button type="button" id="swap-locations" aria-label="Swap pickup and drop locations" class="absolute right-4 top-[52px] z-20 w-8 h-8 rounded-full bg-brand-navy text-white flex items-center justify-center shadow-md hover:bg-brand-green transition-all duration-200">
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></svg>
               </button>
 
-              <div class="flex items-center gap-3 rounded-xl border border-slate-200 px-3.5 py-2.5 focus-within:border-brand-green focus-within:ring-2 focus-within:ring-brand-green/20 bg-white">
-                <div class="w-9 h-9 rounded-lg bg-brand-green/10 text-brand-green flex items-center justify-center shrink-0">
-                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" x2="4" y1="22" y2="15"/></svg>
+              <!-- Drop Field -->
+              <div id="drop-search-wrap" class="relative">
+                <div class="flex items-center gap-2.5 rounded-xl border {% if search_form.drop.errors %}border-red-400{% else %}border-slate-200{% endif %} px-3 py-2 focus-within:border-brand-green focus-within:ring-2 focus-within:ring-brand-green/20 bg-white">
+                  <div class="w-9 h-9 rounded-lg bg-brand-green/10 text-brand-green flex items-center justify-center shrink-0">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" x2="4" y1="22" y2="15"/></svg>
+                  </div>
+                  <div class="flex-1 min-w-0">
+                    <label for="drop-to" class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400">Drop To</label>
+                    <input
+                      id="drop-to"
+                      name="drop"
+                      type="text"
+                      autocomplete="off"
+                      value="{{ hero_state.drop }}"
+                      placeholder="Patna Airport"
+                      class="w-full text-sm font-semibold text-brand-navy placeholder:text-slate-400 placeholder:font-normal focus:outline-none bg-transparent"
+                    />
+                  </div>
                 </div>
-                <div class="flex-1 min-w-0">
-                  <label for="drop-to" class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400">Drop To</label>
-                  <input id="drop-to" name="drop" type="text" value="Patna Airport" placeholder="Patna / Darbhanga / Deoghar" class="w-full text-sm font-semibold text-brand-navy placeholder:text-slate-400 focus:outline-none bg-transparent" required />
+
+                <!-- Autocomplete Dropdown -->
+                <div id="drop-suggestions" class="hidden absolute left-0 right-0 top-full mt-1 z-30 bg-white rounded-xl shadow-2xl border border-slate-200 overflow-hidden"></div>
+
+                <div class="flex items-center justify-between px-1 pt-1">
+                  <button type="button" data-pick-map="drop" class="text-[11px] font-semibold text-brand-green-dark hover:text-brand-navy transition-colors inline-flex items-center gap-1">
+                    <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" x2="9" y1="3" y2="18"/><line x1="15" x2="15" y1="6" y2="21"/></svg>
+                    <span>Pick on map</span>
+                  </button>
+                  <span id="drop-status-badge" class="text-[10px] font-medium text-slate-400"></span>
                 </div>
+                <p id="drop-error" class="text-xs text-red-600 font-medium mt-0.5 px-1 {% if not search_form.drop.errors %}hidden{% endif %}">
+                  {% if search_form.drop.errors %}{{ search_form.drop.errors.0 }}{% endif %}
+                </p>
               </div>
             </div>
 
-            <!-- Date & Time -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div class="flex items-center gap-2.5 rounded-xl border border-slate-200 px-3 py-2.5 focus-within:border-brand-green">
-                <div class="w-8 h-8 rounded-lg bg-brand-green/10 text-brand-green flex items-center justify-center shrink-0">
-                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
-                </div>
-                <div class="flex-1 min-w-0">
-                  <label for="pickup-date" class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400">Pickup Date</label>
-                  <input id="pickup-date" name="date" type="date" value="{{ default_pickup_date }}" class="w-full text-xs sm:text-sm font-semibold text-brand-navy focus:outline-none bg-transparent" required />
-                </div>
-              </div>
-
-              <div class="flex items-center gap-2.5 rounded-xl border border-slate-200 px-3 py-2.5 focus-within:border-brand-green">
+            <!-- Local Package Dropdown (shown only on Local tab) -->
+            <div id="local-package-wrap" class="hidden">
+              <div class="flex items-center gap-2.5 rounded-xl border border-slate-200 px-3 py-2 focus-within:border-brand-green bg-white">
                 <div class="w-8 h-8 rounded-lg bg-brand-green/10 text-brand-green flex items-center justify-center shrink-0">
                   <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
                 </div>
                 <div class="flex-1 min-w-0">
-                  <label for="pickup-time" class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400">Pickup Time</label>
-                  <input id="pickup-time" name="time" type="time" value="06:30" class="w-full text-xs sm:text-sm font-semibold text-brand-navy focus:outline-none bg-transparent" required />
+                  <label for="local-package-select" class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400">Local Package</label>
+                  <select id="local-package-select" name="local_package" class="w-full text-sm font-semibold text-brand-navy focus:outline-none bg-transparent">
+                    {% for code, label in local_package_choices %}
+                      <option value="{{ code }}" {% if hero_state.local_package == code %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                  </select>
                 </div>
               </div>
             </div>
 
+            <!-- Automatic Driving Distance Green Strip -->
+            <div id="distance-strip" class="hidden rounded-xl bg-brand-green/10 border border-brand-green/30 px-3.5 py-2 text-xs font-semibold text-brand-navy flex items-center gap-2">
+              <span id="distance-spinner" class="hidden w-3.5 h-3.5 border-2 border-brand-green border-t-transparent rounded-full animate-spin shrink-0"></span>
+              <span id="distance-text"></span>
+            </div>
+
+            <!-- Date, Time & Passengers Row -->
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+              <div class="flex items-center gap-2 rounded-xl border {% if search_form.date.errors %}border-red-400{% else %}border-slate-200{% endif %} px-2.5 py-2 focus-within:border-brand-green">
+                <div class="w-7 h-7 rounded-lg bg-brand-green/10 text-brand-green flex items-center justify-center shrink-0">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+                </div>
+                <div class="flex-1 min-w-0">
+                  <label for="pickup-date" class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400">Pickup Date</label>
+                  <input id="pickup-date" name="date" type="date" min="{{ today_date }}" value="{{ hero_state.date }}" class="w-full text-xs font-semibold text-brand-navy focus:outline-none bg-transparent" required />
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2 rounded-xl border {% if search_form.time.errors %}border-red-400{% else %}border-slate-200{% endif %} px-2.5 py-2 focus-within:border-brand-green">
+                <div class="w-7 h-7 rounded-lg bg-brand-green/10 text-brand-green flex items-center justify-center shrink-0">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                </div>
+                <div class="flex-1 min-w-0">
+                  <label for="pickup-time" class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400">Pickup Time</label>
+                  <input id="pickup-time" name="time" type="time" value="{{ hero_state.time }}" class="w-full text-xs font-semibold text-brand-navy focus:outline-none bg-transparent" required />
+                </div>
+              </div>
+
+              <div class="col-span-2 sm:col-span-1 flex items-center gap-2 rounded-xl border {% if search_form.passengers.errors %}border-red-400{% else %}border-slate-200{% endif %} px-2.5 py-2 focus-within:border-brand-green">
+                <div class="w-7 h-7 rounded-lg bg-brand-green/10 text-brand-green flex items-center justify-center shrink-0">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+                </div>
+                <div class="flex-1 min-w-0">
+                  <label for="passengers-select" class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400">Passengers</label>
+                  <select id="passengers-select" name="passengers" class="w-full text-xs font-semibold text-brand-navy focus:outline-none bg-transparent">
+                    {% for n in passenger_range %}
+                      <option value="{{ n }}" {% if hero_state.passengers|stringformat:"s" == n|stringformat:"s" %}selected{% endif %}>{{ n }}</option>
+                    {% endfor %}
+                  </select>
+                </div>
+              </div>
+            </div>
+            <p id="datetime-error" class="text-xs text-red-600 font-medium px-1 {% if not search_form.date.errors and not search_form.time.errors %}hidden{% endif %}">
+              {% if search_form.date.errors %}{{ search_form.date.errors.0 }}{% elif search_form.time.errors %}{{ search_form.time.errors.0 }}{% endif %}
+            </p>
+
+            <!-- Return Date (Smooth Slide-Down for Round Trip) -->
+            <div id="return-date-wrap" class="max-h-0 opacity-0 overflow-hidden transition-all duration-300 ease-in-out">
+              <div class="flex items-center gap-2.5 rounded-xl border {% if search_form.return_date.errors %}border-red-400{% else %}border-slate-200{% endif %} px-3 py-2 focus-within:border-brand-green bg-white">
+                <div class="w-8 h-8 rounded-lg bg-brand-green/10 text-brand-green flex items-center justify-center shrink-0">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+                </div>
+                <div class="flex-1 min-w-0">
+                  <label for="return-date" class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400">Return Date</label>
+                  <input id="return-date" name="return_date" type="date" min="{{ today_date }}" value="{{ hero_state.return_date }}" class="w-full text-xs sm:text-sm font-semibold text-brand-navy focus:outline-none bg-transparent" />
+                </div>
+              </div>
+              <p id="return-date-error" class="text-xs text-red-600 font-medium mt-0.5 px-1 {% if not search_form.return_date.errors %}hidden{% endif %}">
+                {% if search_form.return_date.errors %}{{ search_form.return_date.errors.0 }}{% endif %}
+              </p>
+            </div>
+
+            <!-- Special Assist Checkboxes + Notes (shown only on Special Assist tab) -->
+            <div id="special-assist-fields" class="hidden rounded-xl bg-brand-light border border-slate-200/80 p-3.5 space-y-2.5">
+              <span class="block text-[11px] font-bold uppercase tracking-wider text-brand-navy">Special Care Options</span>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-brand-ink">
+                {% for val, label in special_assist_choices %}
+                <label class="inline-flex items-center gap-2 cursor-pointer">
+                  <input type="checkbox" name="special_assist_options" value="{{ val }}" {% if val in hero_state.special_assist_options %}checked{% endif %} class="w-4 h-4 accent-brand-green rounded" />
+                  <span>{{ label }}</span>
+                </label>
+                {% endfor %}
+              </div>
+              <div>
+                <label for="special-assist-notes" class="sr-only">Special Assist Notes</label>
+                <textarea id="special-assist-notes" name="notes" rows="2" placeholder="Hospital name, patient assistance needs, or extra instructions..." class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-brand-navy focus:outline-none focus:border-brand-green">{{ hero_state.notes }}</textarea>
+              </div>
+            </div>
+
             <!-- Submit -->
-            <button type="submit" class="w-full bg-brand-green hover:bg-brand-green-dark text-white font-bold text-base py-3.5 rounded-xl shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2">
-              <span>Search Cabs</span>
-              <span aria-hidden="true">&rarr;</span>
+            <button type="submit" id="hero-search-btn" class="w-full bg-brand-green hover:bg-brand-green-dark text-white font-bold text-base py-3.5 rounded-xl shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 disabled:opacity-70">
+              <span id="hero-search-spinner" class="hidden w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
+              <span id="hero-search-label">Search Cabs &rarr;</span>
             </button>
 
-            <!-- Or WhatsApp -->
-            <div class="text-center pt-1">
+            <!-- Or WhatsApp with Real SVG -->
+            <div class="text-center pt-0.5">
               <a id="whatsapp-direct-link" href="https://wa.me/919835080380" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-xs sm:text-sm text-slate-500 hover:text-brand-navy transition-colors">
-                <span class="w-4 h-4 rounded-full bg-[#25D366] text-white inline-flex items-center justify-center text-[10px] font-bold">W</span>
+                <svg class="w-4 h-4 text-[#25D366] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
                 <span>Or book instantly on <strong class="text-brand-green-dark font-semibold">WhatsApp</strong></span>
               </a>
             </div>
@@ -199,6 +368,31 @@
     </div>
   </div>
 </section>
+
+<!-- Leaflet Map Picker Modal -->
+<div id="map-picker-modal" class="hidden fixed inset-0 z-50 bg-brand-navy-dark/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6" role="dialog" aria-modal="true" aria-labelledby="map-picker-title">
+  <div class="bg-white rounded-2xl max-w-2xl w-full overflow-hidden shadow-2xl flex flex-col">
+    <div class="bg-brand-navy text-white px-5 py-3.5 flex items-center justify-between">
+      <div>
+        <h3 id="map-picker-title" class="text-sm sm:text-base font-bold">Pick Location on Map</h3>
+        <p class="text-[11px] text-slate-300">Drag the pin or tap anywhere on the map for villages &amp; landmarks</p>
+      </div>
+      <button type="button" id="map-picker-close" class="w-8 h-8 rounded-lg hover:bg-white/10 flex items-center justify-center" aria-label="Close map modal">&times;</button>
+    </div>
+
+    <div id="leaflet-map-canvas" class="w-full h-72 sm:h-96 bg-slate-100"></div>
+
+    <div class="p-4 bg-white border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="text-xs text-slate-600 min-w-0 flex-1">
+        <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Selected Pin Address</span>
+        <span id="map-picked-address" class="font-semibold text-brand-navy block truncate">Move pin to select location...</span>
+      </div>
+      <button type="button" id="map-picker-confirm" class="bg-brand-green hover:bg-brand-green-dark text-white font-bold text-sm px-5 py-2.5 rounded-xl shadow-sm transition-colors shrink-0">
+        Confirm Pin Location
+      </button>
+    </div>
+  </div>
+</div>
 
 <!-- 4. Overlapping Feature Strip -->
 <section class="relative z-20 -mt-12 sm:-mt-14 px-4 sm:px-6 lg:px-8">

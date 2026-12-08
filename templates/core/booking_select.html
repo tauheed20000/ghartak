@@ -1,0 +1,187 @@
+{% extends "base.html" %}
+
+{% block title %}Select Your Cab | GharTak Cab{% endblock %}
+
+{% block content %}
+<!-- Top Trip Summary Bar -->
+<section class="bg-brand-navy text-white py-6 sm:py-8">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="bg-white/10 border border-white/15 rounded-2xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div class="space-y-1.5">
+        <div class="flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-wider text-brand-green">
+          <span>{{ trip_type_label }}</span>
+          {% if flow.trip_type != 'local' %}
+            <span>&middot;</span>
+            <span>{{ trip_mode_label }}</span>
+          {% else %}
+            <span>&middot;</span>
+            <span>{{ local_pkg_label }}</span>
+          {% endif %}
+          <span>&middot;</span>
+          <span>{{ flow.passengers }} Passenger{{ flow.passengers|pluralize }}</span>
+        </div>
+
+        <h1 class="text-lg sm:text-2xl font-extrabold leading-snug">
+          {{ flow.pickup }}
+          {% if flow.drop %}
+            <span class="text-brand-green mx-1.5">&rarr;</span>
+            {{ flow.drop }}
+          {% endif %}
+        </h1>
+
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs sm:text-sm text-slate-200">
+          <span>📅 {{ pickup_date_obj|date:"d M Y" }} at {{ pickup_time_obj|time:"h:i A" }}</span>
+          {% if return_date_obj %}
+            <span>&middot; Return: {{ return_date_obj|date:"d M Y" }}</span>
+          {% endif %}
+          {% if flow.distance_km %}
+            <span class="text-brand-green font-semibold">&middot; 🛣️ {{ flow.distance_km }} km ({{ flow.duration_text }})</span>
+          {% elif flow.trip_type != 'local' %}
+            <span class="text-brand-orange font-semibold">&middot; Distance unavailable (Fare on call)</span>
+          {% endif %}
+        </div>
+      </div>
+
+      <a href="{% url 'core:home' %}#booking-widget" class="shrink-0 inline-flex items-center justify-center gap-2 bg-white text-brand-navy hover:bg-brand-light font-bold text-xs sm:text-sm px-5 py-2.5 rounded-xl shadow-sm transition-colors">
+        <svg class="w-4 h-4 text-brand-green" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        <span>Modify</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- Available Vehicles -->
+<section class="py-10 sm:py-14 bg-brand-light min-h-[65vh]">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+    <div class="space-y-1">
+      <h2 class="text-xl sm:text-2xl font-extrabold text-brand-navy">
+        Choose Your <span class="text-brand-green">Cab</span>
+      </h2>
+      <p class="text-xs sm:text-sm text-slate-500">
+        Showing available AC vehicles for {{ flow.passengers }} passenger{{ flow.passengers|pluralize }}.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      {% for card in vehicle_cards %}
+      {% with v=card.vehicle fare=card.fare_info %}
+      <article class="hover-lift bg-white rounded-2xl border {% if card.is_recommended %}border-brand-green ring-2 ring-brand-green/25{% else %}border-slate-200{% endif %} shadow-soft p-6 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <span class="inline-flex items-center gap-1.5 bg-brand-green/15 text-brand-green-dark text-[11px] font-bold px-2.5 py-0.5 rounded-full">
+              <span class="w-1.5 h-1.5 rounded-full bg-brand-green"></span>
+              Available
+            </span>
+            {% if card.is_recommended %}
+              <span class="bg-brand-orange text-brand-navy text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full">
+                Recommended
+              </span>
+            {% endif %}
+          </div>
+
+          <div class="py-3 bg-brand-light/70 rounded-xl mb-4">
+            {% include "core/partials/_vehicle_svg.html" with vehicle=v category=v.category %}
+          </div>
+
+          <h3 class="text-lg font-bold text-brand-navy">{{ v.name }}</h3>
+          <p class="text-xs text-slate-500 mb-4">{{ v.subtitle }}</p>
+
+          <div class="grid grid-cols-2 gap-2 text-xs text-slate-600 pb-4 border-b border-slate-100">
+            <span>{{ v.seats }} Seats</span>
+            <span>{{ v.bags }} Bags</span>
+            <span>{% if v.ac %}AC Included{% else %}Non-AC{% endif %}</span>
+            <span>{{ v.fuel }}{% if v.rate_per_km > 0 %} &middot; &#8377;{{ v.rate_per_km }}/km{% endif %}</span>
+          </div>
+
+          <!-- Fare Total & Expandable Breakdown -->
+          <div class="pt-4 space-y-2">
+            <div class="flex items-baseline justify-between">
+              <span class="text-xs font-semibold text-slate-500">Estimated Total</span>
+              {% if fare.estimated_fare %}
+                <span class="text-2xl font-extrabold text-brand-navy">&#8377;{{ fare.estimated_fare }}</span>
+              {% else %}
+                <span class="text-lg font-extrabold text-brand-orange">Fare on call</span>
+              {% endif %}
+            </div>
+
+            {% if fare.items %}
+            <details class="text-xs text-slate-600 bg-brand-light/80 rounded-xl p-3">
+              <summary class="cursor-pointer font-semibold text-brand-navy select-none">Fare details</summary>
+              <ul class="mt-2 space-y-1.5 border-t border-slate-200 pt-2">
+                {% for item in fare.items %}
+                <li class="flex items-center justify-between gap-2">
+                  <span>{{ item.label }}</span>
+                  <span class="font-semibold text-brand-navy">&#8377;{{ item.amount }}</span>
+                </li>
+                {% endfor %}
+              </ul>
+            </details>
+            {% endif %}
+
+            <p class="text-[11px] text-slate-400">
+              Tolls, parking and state permit extra, if applicable.
+            </p>
+          </div>
+        </div>
+
+        <div class="pt-5">
+          <a
+            href="{% url 'core:booking_details' %}?vehicle={{ v.slug }}"
+            class="select-cab-btn w-full inline-flex items-center justify-center gap-2 bg-brand-green hover:bg-brand-green-dark text-white font-bold text-sm py-3 rounded-xl shadow-sm transition-colors"
+          >
+            <span>Select {{ v.name|truncatewords:2 }}</span>
+            <span aria-hidden="true">&rarr;</span>
+          </a>
+        </div>
+      </article>
+      {% endwith %}
+      {% empty %}
+      <div class="col-span-full bg-white rounded-2xl p-8 text-center shadow-soft space-y-3">
+        <h3 class="text-lg font-bold text-brand-navy">No single cab available for {{ flow.passengers }} passengers</h3>
+        <p class="text-sm text-slate-600">Call our Samastipur desk at <strong>+91 98350 80380</strong> to arrange multiple cabs or a Tempo Traveller.</p>
+        <a href="tel:+919835080380" class="inline-flex items-center gap-2 bg-brand-green text-white font-bold text-sm px-5 py-2.5 rounded-xl">Call +91 98350 80380</a>
+      </div>
+      {% endfor %}
+    </div>
+
+    {% if coming_soon_vehicles %}
+    <div class="space-y-4 pt-4">
+      <h3 class="text-base font-bold text-slate-500">Coming Soon Vehicles</h3>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {% for v in coming_soon_vehicles %}
+        <article class="bg-white/75 rounded-2xl border border-slate-200 p-5 opacity-75 grayscale-[35%] flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="bg-brand-orange/20 text-amber-800 text-[11px] font-bold px-2.5 py-0.5 rounded-full">Coming Soon</span>
+            </div>
+            <div class="py-2 bg-brand-light rounded-xl mb-3">
+              {% include "core/partials/_vehicle_svg.html" with vehicle=v category=v.category %}
+            </div>
+            <h4 class="text-base font-bold text-brand-navy">{{ v.name }}</h4>
+            <p class="text-xs text-slate-500 mb-3">{{ v.seats }} Seats &middot; {{ v.bags }} Bags &middot; {{ v.fuel }} AC</p>
+          </div>
+          <a
+            href="{% url 'core:enquiry' %}"
+            class="w-full inline-flex items-center justify-center border-2 border-slate-300 text-brand-navy hover:border-brand-orange text-xs font-bold py-2.5 rounded-xl transition-colors"
+          >
+            Notify me
+          </a>
+        </article>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  document.querySelectorAll('.select-cab-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      btn.classList.add('opacity-75', 'pointer-events-none');
+      btn.textContent = 'Loading...';
+    });
+  });
+</script>
+{% endblock %}
