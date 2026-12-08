@@ -293,6 +293,8 @@
     </span>
   </a>
 
+  {% include "core/partials/_chatbot.html" %}
+
   <!-- Lightweight Policy Info Modal -->
   <div id="policy-modal" class="hidden fixed inset-0 z-50 bg-brand-navy-dark/70 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="policy-modal-title">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
@@ -312,6 +314,7 @@
   </div>
 
   <script src="{% static 'js/main.js' %}"></script>
+  <script src="{% static 'js/chatbot.js' %}"></script>
   {% block extra_scripts %}{% endblock %}
 </body>
 </html>

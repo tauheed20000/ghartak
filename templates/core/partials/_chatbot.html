@@ -1,0 +1,115 @@
+{% load static %}
+<input type="hidden" id="chatbot-csrf-token" value="{{ csrf_token }}" />
+
+<!-- GharTak Saathi Launcher (stacked safely above WhatsApp button) -->
+<div id="chatbot-launcher-wrap" class="fixed bottom-24 right-5 z-50 flex items-center gap-2.5">
+  <!-- First-visit "Need help?" Tooltip -->
+  <div id="chatbot-tooltip" class="hidden items-center gap-2 bg-brand-navy text-white text-xs font-semibold px-3.5 py-2 rounded-full shadow-xl border border-white/15">
+    <span>Need help?</span>
+    <button type="button" id="chatbot-tooltip-close" class="text-slate-300 hover:text-white leading-none" aria-label="Dismiss tooltip">&times;</button>
+  </div>
+
+  <button
+    type="button"
+    id="chatbot-toggle-btn"
+    aria-label="Open GharTak Saathi Chat"
+    aria-expanded="false"
+    aria-controls="chatbot-window"
+    class="w-14 h-14 rounded-full bg-brand-green hover:bg-brand-green-dark text-white shadow-xl ring-4 ring-white flex items-center justify-center hover:scale-105 transition-transform focus:outline-none"
+  >
+    <svg id="chatbot-icon-open" class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+      <path d="M8 10h8"/>
+      <path d="M8 14h5"/>
+    </svg>
+    <svg id="chatbot-icon-close" class="w-6 h-6 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M18 6 6 18"/>
+      <path d="m6 6 12 12"/>
+    </svg>
+  </button>
+</div>
+
+<!-- GharTak Saathi Chat Window (full-screen on mobile, floating card on desktop) -->
+<section
+  id="chatbot-window"
+  role="dialog"
+  aria-label="GharTak Saathi Chat Assistant"
+  class="hidden fixed inset-0 sm:inset-auto sm:bottom-24 sm:right-5 z-50 w-full h-full sm:w-[390px] sm:h-[580px] sm:max-h-[84vh] bg-white sm:rounded-2xl shadow-2xl sm:border sm:border-slate-200 flex flex-col overflow-hidden"
+>
+  <!-- Navy Header -->
+  <header class="bg-brand-navy text-white px-4 py-3 flex items-center justify-between gap-2 shrink-0 border-b border-white/10">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <div class="bg-white rounded-lg px-1.5 py-0.5 shrink-0">
+        <img src="{% static 'images/logo.png' %}" alt="GharTak" class="h-7 w-auto object-contain" />
+      </div>
+      <div class="min-w-0">
+        <h2 class="text-sm font-bold leading-tight truncate">GharTak Saathi</h2>
+        <p class="inline-flex items-center gap-1.5 text-[11px] text-slate-300">
+          <span class="w-2 h-2 rounded-full bg-brand-green animate-pulse"></span>
+          <span>Online 24×7</span>
+        </p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-1.5 shrink-0">
+      <!-- Hinglish / English Language Toggle -->
+      <div class="inline-flex rounded-lg bg-white/10 p-0.5 text-[10px] font-semibold" role="group" aria-label="Chat Language">
+        <button type="button" id="chatbot-lang-hinglish" data-lang="hinglish" class="px-2 py-1 rounded-md bg-brand-green text-brand-navy transition-colors">
+          Hinglish
+        </button>
+        <button type="button" id="chatbot-lang-english" data-lang="english" class="px-2 py-1 rounded-md text-slate-200 hover:text-white transition-colors">
+          English
+        </button>
+      </div>
+
+      <!-- Minimize / Close -->
+      <button type="button" id="chatbot-minimize-btn" class="w-8 h-8 rounded-lg hover:bg-white/10 flex items-center justify-center text-slate-200 hover:text-white transition-colors" aria-label="Minimize chat">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14"/></svg>
+      </button>
+      <button type="button" id="chatbot-close-btn" class="w-8 h-8 rounded-lg hover:bg-white/10 flex items-center justify-center text-slate-200 hover:text-white transition-colors" aria-label="Close chat">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Scrollable Message Area -->
+  <div id="chatbot-messages" class="flex-1 overflow-y-auto px-4 py-4 space-y-3 bg-brand-light/50"></div>
+
+  <!-- Typing Indicator (hidden by default) -->
+  <div id="chatbot-typing" class="hidden px-4 pb-2 bg-brand-light/50">
+    <div class="inline-flex items-center gap-1.5 bg-slate-200/80 text-brand-navy px-3.5 py-2.5 rounded-2xl rounded-tl-sm">
+      <span class="w-2 h-2 rounded-full bg-slate-500 animate-bounce" style="animation-delay: 0ms;"></span>
+      <span class="w-2 h-2 rounded-full bg-slate-500 animate-bounce" style="animation-delay: 150ms;"></span>
+      <span class="w-2 h-2 rounded-full bg-slate-500 animate-bounce" style="animation-delay: 300ms;"></span>
+    </div>
+  </div>
+
+  <!-- Quick Utility Row + Input Form -->
+  <footer class="bg-white border-t border-slate-200 p-3 space-y-2 shrink-0">
+    <div class="flex items-center justify-between text-[11px] text-slate-400 px-1">
+      <button type="button" id="chatbot-start-over" class="inline-flex items-center gap-1 font-semibold text-brand-navy hover:text-brand-green transition-colors">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+        <span>Start over</span>
+      </button>
+      <span>GharTak Cab &middot; Samastipur</span>
+    </div>
+
+    <form id="chatbot-form" class="flex items-center gap-2">
+      <input
+        id="chatbot-input"
+        type="text"
+        autocomplete="off"
+        maxlength="500"
+        placeholder="Apna sawal likhein..."
+        class="flex-1 rounded-xl border border-slate-200 bg-brand-light/60 px-3.5 py-2.5 text-sm text-brand-navy placeholder:text-slate-400 focus:outline-none focus:border-brand-green focus:bg-white"
+      />
+      <button
+        type="submit"
+        aria-label="Send message"
+        class="w-10 h-10 rounded-xl bg-brand-green hover:bg-brand-green-dark text-white flex items-center justify-center shadow-sm transition-colors shrink-0"
+      >
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+      </button>
+    </form>
+  </footer>
+</section>

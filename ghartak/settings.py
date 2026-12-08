@@ -134,6 +134,11 @@ STATIC_ROOT = BASE_DIR / 'staticfiles'
 MEDIA_URL = 'media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
+# Chatbot AI Fallback Configuration (OFF by default)
+CHATBOT_AI_ENABLED = os.getenv('CHATBOT_AI_ENABLED', 'False').lower() in ('1', 'true', 'yes')
+CHATBOT_AI_PROVIDER = os.getenv('CHATBOT_AI_PROVIDER', 'gemini').strip().lower()
+CHATBOT_AI_API_KEY = os.getenv('CHATBOT_AI_API_KEY', '').strip()
+
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.1/ref/settings/#default-auto-field
 

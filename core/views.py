@@ -1,12 +1,16 @@
 from datetime import date, timedelta
+import json
 from urllib.parse import urlencode
 
 from django.contrib import messages
+from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
-from django.urls import reverse
+from django.utils import timezone
+from django.views.decorators.http import require_POST
 
+from .chatbot import get_reply
 from .forms import BookingForm, CabSearchForm, EnquiryForm
-from .models import Booking, Route, Testimonial, Vehicle
+from .models import Booking, ChatLog, Route, Testimonial, Vehicle
 from .services import build_booking_whatsapp_url, calculate_fare, find_matching_route
 
 
@@ -213,3 +217,32 @@ def submit_enquiry(request):
         form = EnquiryForm()
 
     return render(request, 'core/enquiry.html', {'form': form})
+
+
+@require_POST
+def chat_api(request):
+    """JSON CSRF-protected endpoint for the GharTak Saathi chatbot."""
+    try:
+        payload = json.loads(request.body.decode('utf-8') or '{}')
+    except (ValueError, UnicodeDecodeError):
+        return JsonResponse({'error': 'Invalid JSON payload.'}, status=400)
+
+    user_message = str(payload.get('message', '')).strip()
+    if len(user_message) > 500:
+        return JsonResponse({'error': 'Message is too long (max 500 characters).'}, status=400)
+
+    if not request.session.session_key:
+        request.session.create()
+
+    result = get_reply(user_message, request.session)
+
+    if user_message and user_message != '__init__':
+        ChatLog.objects.create(
+            session_id=request.session.session_key,
+            user_message=user_message,
+            bot_reply=result['reply'],
+            matched_intent=result.get('intent', ''),
+        )
+
+    result['timestamp'] = timezone.localtime().strftime('%I:%M %p')
+    return JsonResponse(result)

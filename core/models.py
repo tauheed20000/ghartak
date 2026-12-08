@@ -83,6 +83,11 @@ class Booking(models.Model):
         ('cancelled', 'Cancelled'),
     ]
 
+    SOURCE_CHOICES = [
+        ('website', 'Website'),
+        ('chatbot', 'Chatbot'),
+    ]
+
     booking_code = models.CharField(max_length=24, unique=True, editable=False)
     trip_type = models.CharField(max_length=20, choices=TRIP_TYPE_CHOICES, default='outstation')
     trip_mode = models.CharField(max_length=20, choices=TRIP_MODE_CHOICES, default='one_way')
@@ -95,6 +100,7 @@ class Booking(models.Model):
     vehicle = models.ForeignKey(Vehicle, on_delete=models.PROTECT, related_name='bookings')
     estimated_fare = models.PositiveIntegerField(null=True, blank=True)
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending')
+    source = models.CharField(max_length=20, choices=SOURCE_CHOICES, default='website')
     notes = models.TextField(blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -158,9 +164,15 @@ class Testimonial(models.Model):
 class Enquiry(models.Model):
     """General callback or custom trip enquiry submitted by visitors."""
 
+    SOURCE_CHOICES = [
+        ('website', 'Website'),
+        ('chatbot', 'Chatbot'),
+    ]
+
     name = models.CharField(max_length=120)
     phone = models.CharField(max_length=15, validators=[validate_indian_phone])
     message = models.TextField()
+    source = models.CharField(max_length=20, choices=SOURCE_CHOICES, default='website')
     is_resolved = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -170,3 +182,45 @@ class Enquiry(models.Model):
 
     def __str__(self):
         return f'{self.name} ({self.phone})'
+
+
+class ChatFAQ(models.Model):
+    """Editable FAQ entries matched by the GharTak Saathi chatbot."""
+
+    question = models.CharField(max_length=255)
+    keywords = models.CharField(
+        max_length=400,
+        help_text='Comma-separated keywords or phrases used for matching.',
+    )
+    answer_hinglish = models.TextField()
+    answer_english = models.TextField()
+    is_active = models.BooleanField(default=True)
+    display_order = models.PositiveSmallIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = 'Chat FAQ'
+        verbose_name_plural = 'Chat FAQs'
+        ordering = ['display_order', 'id']
+
+    def __str__(self):
+        return self.question
+
+    def keyword_list(self):
+        return [kw.strip().lower() for kw in self.keywords.split(',') if kw.strip()]
+
+
+class ChatLog(models.Model):
+    """Stores chatbot conversations so the team can review questions and missing FAQs."""
+
+    session_id = models.CharField(max_length=64, db_index=True)
+    user_message = models.TextField()
+    bot_reply = models.TextField()
+    matched_intent = models.CharField(max_length=80, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f'[{self.matched_intent or "chat"}] {self.user_message[:50]}'

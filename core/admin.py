@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Booking, Enquiry, Route, Testimonial, Vehicle
+from .models import Booking, ChatFAQ, ChatLog, Enquiry, Route, Testimonial, Vehicle
 
 
 @admin.register(Vehicle)
@@ -53,9 +53,10 @@ class BookingAdmin(admin.ModelAdmin):
         'vehicle',
         'estimated_fare',
         'status',
+        'source',
         'created_at',
     )
-    list_filter = ('status', 'date', 'trip_type', 'trip_mode', 'vehicle')
+    list_filter = ('status', 'source', 'date', 'trip_type', 'trip_mode', 'vehicle')
     search_fields = ('booking_code', 'name', 'phone', 'pickup', 'drop')
     list_editable = ('status',)
     date_hierarchy = 'date'
@@ -80,8 +81,24 @@ class TestimonialAdmin(admin.ModelAdmin):
 
 @admin.register(Enquiry)
 class EnquiryAdmin(admin.ModelAdmin):
-    list_display = ('name', 'phone', 'message', 'is_resolved', 'created_at')
-    list_filter = ('is_resolved', 'created_at')
+    list_display = ('name', 'phone', 'source', 'message', 'is_resolved', 'created_at')
+    list_filter = ('source', 'is_resolved', 'created_at')
     search_fields = ('name', 'phone', 'message')
     list_editable = ('is_resolved',)
     readonly_fields = ('created_at',)
+
+
+@admin.register(ChatFAQ)
+class ChatFAQAdmin(admin.ModelAdmin):
+    list_display = ('question', 'keywords', 'is_active', 'display_order', 'created_at')
+    list_filter = ('is_active',)
+    search_fields = ('question', 'keywords', 'answer_hinglish', 'answer_english')
+    list_editable = ('is_active', 'display_order')
+
+
+@admin.register(ChatLog)
+class ChatLogAdmin(admin.ModelAdmin):
+    list_display = ('session_id', 'matched_intent', 'user_message', 'bot_reply', 'created_at')
+    list_filter = ('matched_intent', 'created_at')
+    search_fields = ('session_id', 'user_message', 'bot_reply', 'matched_intent')
+    readonly_fields = ('session_id', 'user_message', 'bot_reply', 'matched_intent', 'created_at')
