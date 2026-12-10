@@ -774,7 +774,7 @@ def _reply_fleet(lang):
     lines = []
     for v in vehicles:
         status = 'Available' if v.is_available else 'Coming Soon'
-        lines.append(f'• {v.name}: {v.seats} Seats, {v.bags} Bags, {v.fuel} AC — ₹{v.rate_per_km}/km ({status})')
+        lines.append(f'• {v.name}: {v.seats} Seats, {v.bags} Bags, AC, Medical Kit — {status}')
     header = _t(lang, '🚙 Hamara GharTak Fleet:', '🚙 Our GharTak Fleet:')
     return _response(
         f'{header}\n' + '\n'.join(lines),

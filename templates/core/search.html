@@ -130,7 +130,7 @@
             <span>{{ vehicle.seats }} Seats</span>
             <span>{{ vehicle.bags }} Bags</span>
             <span>{% if vehicle.ac %}AC Included{% else %}Non-AC{% endif %}</span>
-            <span>{{ vehicle.fuel }} &middot; &#8377;{{ vehicle.rate_per_km }}/km</span>
+            <span>Medical Kit{% if vehicle.rate_per_km > 0 %} &middot; &#8377;{{ vehicle.rate_per_km }}/km{% endif %}</span>
           </div>
         </div>
 

@@ -103,10 +103,13 @@
   <!-- 2. Sticky Header -->
   <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/70 shadow-sm">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex items-center justify-between h-16 sm:h-[74px] gap-4">
+      <div class="flex items-center justify-between h-[74px] sm:h-20 gap-4">
         <!-- Logo -->
-        <a href="{% url 'core:home' %}" class="flex items-center shrink-0 focus:outline-none">
-          <img src="{% static 'images/logo.png' %}" alt="GharTak — Har Safar Apno Ke Sath" class="h-12 sm:h-14 w-auto object-contain" />
+        <a href="{% url 'core:home' %}" class="flex flex-col items-center shrink-0 focus:outline-none">
+          <img src="{% static 'images/logo.png' %}" alt="GharTak Cab — Har Safar Apno Ke Sath" class="h-10 sm:h-12 w-auto object-contain" />
+          <span class="text-[11px] sm:text-xs font-extrabold tracking-wide leading-none mt-0.5">
+            <span class="text-brand-navy">Ghar</span><span class="text-brand-green">Tak</span> <span class="text-brand-navy">Cab</span>
+          </span>
         </a>
 
         <!-- Desktop Navigation -->
@@ -193,8 +196,11 @@
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 pb-12 border-b border-white/10">
         <!-- Brand Column -->
         <div class="lg:col-span-4 space-y-4">
-          <a href="#top" class="inline-block">
-            <img src="{% static 'images/logo.png' %}" alt="GharTak Cab Logo" class="h-16 w-auto object-contain" />
+          <a href="#top" class="inline-flex flex-col items-center">
+            <img src="{% static 'images/logo.png' %}" alt="GharTak Cab Logo" class="h-14 sm:h-16 w-auto object-contain" />
+            <span class="mt-1.5 text-sm font-extrabold tracking-wide leading-none">
+              <span class="text-white">Ghar</span><span class="text-brand-green">Tak</span> <span class="text-white">Cab</span>
+            </span>
           </a>
           <p class="text-sm text-slate-300/90 leading-relaxed max-w-sm">
             Samastipur's trusted family cab service — <span class="text-white font-medium">Har Safar Apno Ke Sath</span>. Safe, clean AC cabs with verified local drivers for outstation journeys, airport drops, and elder medical care.

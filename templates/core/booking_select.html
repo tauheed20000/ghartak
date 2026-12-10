@@ -90,7 +90,7 @@
             <span>{{ v.seats }} Seats</span>
             <span>{{ v.bags }} Bags</span>
             <span>{% if v.ac %}AC Included{% else %}Non-AC{% endif %}</span>
-            <span>{{ v.fuel }}{% if v.rate_per_km > 0 %} &middot; &#8377;{{ v.rate_per_km }}/km{% endif %}</span>
+            <span>Medical Kit{% if v.rate_per_km > 0 %} &middot; &#8377;{{ v.rate_per_km }}/km{% endif %}</span>
           </div>
 
           <!-- Fare Total & Expandable Breakdown -->
@@ -158,7 +158,7 @@
               {% include "core/partials/_vehicle_svg.html" with vehicle=v category=v.category %}
             </div>
             <h4 class="text-base font-bold text-brand-navy">{{ v.name }}</h4>
-            <p class="text-xs text-slate-500 mb-3">{{ v.seats }} Seats &middot; {{ v.bags }} Bags &middot; {{ v.fuel }} AC</p>
+            <p class="text-xs text-slate-500 mb-3">{{ v.seats }} Seats &middot; {{ v.bags }} Bags &middot; AC &middot; Medical Kit</p>
           </div>
           <a
             href="{% url 'core:enquiry' %}"
