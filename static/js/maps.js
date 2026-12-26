@@ -9,6 +9,36 @@
     };
   }
 
+  function buildHighlightedTitle(titleText, queryText) {
+    const span = document.createElement('span');
+    span.className = 'block text-xs sm:text-sm text-brand-navy truncate';
+
+    const q = (queryText || '').trim();
+    if (!q || q.length < 2) {
+      span.classList.add('font-semibold');
+      span.textContent = titleText;
+      return span;
+    }
+
+    const idx = titleText.toLowerCase().indexOf(q.toLowerCase());
+    if (idx === -1) {
+      span.classList.add('font-semibold');
+      span.textContent = titleText;
+      return span;
+    }
+
+    const before = document.createTextNode(titleText.slice(0, idx));
+    const match = document.createElement('strong');
+    match.className = 'font-bold text-brand-navy';
+    match.textContent = titleText.slice(idx, idx + q.length);
+    const after = document.createTextNode(titleText.slice(idx + q.length));
+
+    span.appendChild(before);
+    span.appendChild(match);
+    span.appendChild(after);
+    return span;
+  }
+
   window.GharTakMaps = {
     init(onDistanceUpdate) {
       const pickupInput = document.getElementById('pickup-from');
@@ -17,6 +47,7 @@
       const pickupLng = document.getElementById('pickup-lng');
       const pickupList = document.getElementById('pickup-suggestions');
       const pickupBadge = document.getElementById('pickup-status-badge');
+      const pickupClearBtn = document.getElementById('pickup-clear-btn');
 
       const dropInput = document.getElementById('drop-to');
       const dropAddr = document.getElementById('drop-address');
@@ -24,6 +55,7 @@
       const dropLng = document.getElementById('drop-lng');
       const dropList = document.getElementById('drop-suggestions');
       const dropBadge = document.getElementById('drop-status-badge');
+      const dropClearBtn = document.getElementById('drop-clear-btn');
 
       const gpsBtn = document.getElementById('use-current-location');
       const distStrip = document.getElementById('distance-strip');
@@ -31,6 +63,13 @@
       const distText = document.getElementById('distance-text');
 
       if (!pickupInput || !dropInput) return;
+
+      function syncClearBtn(side) {
+        const isPickup = side === 'pickup';
+        const inp = isPickup ? pickupInput : dropInput;
+        const btn = isPickup ? pickupClearBtn : dropClearBtn;
+        if (btn) btn.classList.toggle('hidden', !inp.value.trim());
+      }
 
       function setPoint(side, item) {
         const isPickup = side === 'pickup';
@@ -51,6 +90,7 @@
           badge.className = item.lat ? 'text-[10px] font-semibold text-brand-green-dark' : 'text-[10px] font-medium text-slate-400';
         }
         if (err) err.classList.add('hidden');
+        syncClearBtn(side);
         triggerDistanceCheck();
       }
 
@@ -64,10 +104,12 @@
         lat.value = '';
         lng.value = '';
         if (badge) badge.textContent = '';
+        syncClearBtn(side);
         hideDistanceStrip();
       }
 
       function hideDistanceStrip() {
+        lastDistance = null;
         if (distStrip) distStrip.classList.add('hidden');
       }
 
@@ -99,92 +141,181 @@
           if (distSpinner) distSpinner.classList.add('hidden');
 
           if (data.available) {
-            distText.textContent = `🛣️ ${data.distance_km} km · approx ${data.duration_text} · Fare discussed on call`;
+            lastDistance = data;
+            refreshDistanceDisplay();
             if (typeof onDistanceUpdate === 'function') onDistanceUpdate(data);
           } else {
+            lastDistance = null;
             distText.textContent = 'Fare discussed on call';
           }
         } catch (_) {
+          lastDistance = null;
           if (distSpinner) distSpinner.classList.add('hidden');
           if (distText) distText.textContent = 'Fare discussed on call';
         }
       }
 
-      function renderSuggestions(side, listEl, items) {
+      function renderSuggestions(side, listEl, items, queryText) {
         listEl.innerHTML = '';
         if (!items || items.length === 0) {
-          listEl.classList.add('hidden');
+          const emptyRow = document.createElement('div');
+          emptyRow.className = 'px-4 py-3 text-xs text-slate-500 flex items-center justify-between gap-2';
+          emptyRow.innerHTML = '<span>No match found. Tap <strong>Pick on map</strong> below.</span>';
+          listEl.appendChild(emptyRow);
+          listEl.classList.remove('hidden');
           return;
         }
+
         items.forEach((item) => {
           const btn = document.createElement('button');
           btn.type = 'button';
-          btn.className = 'w-full text-left px-3.5 py-2.5 hover:bg-brand-light border-b border-slate-100 last:border-b-0 transition-colors flex items-start gap-2.5';
+          btn.className = 'w-full text-left px-3.5 py-2.5 hover:bg-brand-light border-b border-slate-100 last:border-b-0 transition-colors flex items-center gap-3';
 
-          const pin = document.createElement('span');
-          pin.className = 'text-brand-green mt-0.5 text-xs shrink-0';
-          pin.textContent = '📍';
+          const pinCircle = document.createElement('span');
+          pinCircle.className = 'w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center shrink-0';
+          pinCircle.innerHTML = '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>';
 
           const textWrap = document.createElement('div');
-          textWrap.className = 'min-w-0';
+          textWrap.className = 'min-w-0 flex-1';
 
-          const title = document.createElement('span');
-          title.className = 'block text-xs sm:text-sm font-bold text-brand-navy truncate';
-          title.textContent = item.name;
+          const title = buildHighlightedTitle(item.name, queryText);
 
           const sub = document.createElement('span');
-          sub.className = 'block text-[11px] text-slate-500 truncate';
+          sub.className = 'block text-[11px] text-slate-500 truncate mt-0.5';
           sub.textContent = item.address;
 
           textWrap.appendChild(title);
           textWrap.appendChild(sub);
-          btn.appendChild(pin);
+          btn.appendChild(pinCircle);
           btn.appendChild(textWrap);
 
-          btn.addEventListener('click', () => {
-            setPoint(side, item);
-            listEl.classList.add('hidden');
+          btn.addEventListener('click', async () => {
+            if (item.lat != null && item.lng != null) {
+              clearSessionToken(side);
+              setPoint(side, item);
+              listEl.classList.add('hidden');
+              return;
+            }
+            if (!item.place_id) return;
+
+            btn.disabled = true;
+            btn.classList.add('opacity-60');
+            try {
+              const token = getSessionToken(side);
+              const url = `/api/places/details/?place_id=${encodeURIComponent(item.place_id)}&sessiontoken=${encodeURIComponent(token)}`;
+              const resp = await fetch(url);
+              const data = await resp.json();
+              clearSessionToken(side);
+              if (resp.ok && data.result && data.result.lat != null) {
+                setPoint(side, {
+                  ...item,
+                  address: data.result.address || item.address,
+                  lat: data.result.lat,
+                  lng: data.result.lng,
+                });
+              } else {
+                const err = document.getElementById(side === 'pickup' ? 'pickup-error' : 'drop-error');
+                if (err) {
+                  err.textContent = 'Could not load map coordinates. Please try again or Pick on map.';
+                  err.classList.remove('hidden');
+                }
+              }
+            } catch (_) {
+              clearSessionToken(side);
+            } finally {
+              btn.disabled = false;
+              btn.classList.remove('opacity-60');
+              listEl.classList.add('hidden');
+            }
           });
           listEl.appendChild(btn);
         });
+
+        // Subtle attribution bar at bottom of dropdown
+        const footer = document.createElement('div');
+        footer.className = 'px-3.5 py-1.5 bg-slate-50 border-t border-slate-100 text-[10px] text-slate-400 flex items-center justify-end gap-1';
+        footer.textContent =
+          window.GHARTAK_MAPS_PROVIDER === 'google'
+            ? 'Powered by Google Maps'
+            : 'Samastipur & India Places · OpenStreetMap';
+        listEl.appendChild(footer);
+
         listEl.classList.remove('hidden');
       }
 
-      function attachAutocomplete(side, inputEl, listEl) {
+      function showDefaultSuggestions(side, listEl) {
+        const defaults =
+          side === 'drop'
+            ? (window.GHARTAK_POPULAR_DROPS || [])
+            : (window.GHARTAK_POPULAR_PICKUPS || []);
+        if (defaults.length > 0) {
+          renderSuggestions(side, listEl, defaults, '');
+        }
+      }
+
+      function attachAutocomplete(side, inputEl, listEl, clearBtn) {
         const fetchResults = createDebounced(async (q) => {
-          if (q.length < 3) {
-            listEl.classList.add('hidden');
+          if (q.length < 2) {
+            showDefaultSuggestions(side, listEl);
             return;
           }
           try {
-            const resp = await fetch(`/api/places/autocomplete/?q=${encodeURIComponent(q)}`);
+            const token = getSessionToken(side);
+            const resp = await fetch(
+              `/api/places/autocomplete/?q=${encodeURIComponent(q)}&side=${side}&sessiontoken=${encodeURIComponent(token)}`
+            );
             const data = await resp.json();
-            renderSuggestions(side, listEl, data.results || []);
+            renderSuggestions(side, listEl, data.results || [], q);
           } catch (_) {
-            listEl.classList.add('hidden');
+            showDefaultSuggestions(side, listEl);
           }
-        }, 400);
+        }, 250);
+
+        inputEl.addEventListener('focus', () => {
+          const val = inputEl.value.trim();
+          const latEl = side === 'pickup' ? pickupLat : dropLat;
+          if (!val || val.length < 2) {
+            showDefaultSuggestions(side, listEl);
+          } else if (!latEl.value) {
+            fetchResults(val);
+          }
+        });
 
         inputEl.addEventListener('input', () => {
           clearPointCoords(side);
           fetchResults(inputEl.value.trim());
         });
 
+        if (clearBtn) {
+          clearBtn.addEventListener('click', () => {
+            inputEl.value = '';
+            clearPointCoords(side);
+            showDefaultSuggestions(side, listEl);
+            inputEl.focus();
+          });
+        }
+
         document.addEventListener('click', (e) => {
-          if (!listEl.contains(e.target) && e.target !== inputEl) {
+          const wrap = inputEl.closest('#pickup-search-wrap, #drop-search-wrap');
+          if (wrap && !wrap.contains(e.target)) {
             listEl.classList.add('hidden');
           }
         });
       }
 
-      attachAutocomplete('pickup', pickupInput, pickupList);
-      attachAutocomplete('drop', dropInput, dropList);
+      attachAutocomplete('pickup', pickupInput, pickupList, pickupClearBtn);
+      attachAutocomplete('drop', dropInput, dropList, dropClearBtn);
 
       // GPS "Use my current location"
       if (gpsBtn) {
         gpsBtn.addEventListener('click', () => {
+          const errEl = document.getElementById('pickup-error');
           if (!navigator.geolocation) {
-            alert('Geolocation is not supported in your browser. Please search or pick on map.');
+            if (errEl) {
+              errEl.textContent = 'Browser location not supported — select from list below or tap "Pick on map".';
+              errEl.classList.remove('hidden');
+            }
+            showDefaultSuggestions('pickup', pickupList);
             return;
           }
           const origHtml = gpsBtn.innerHTML;
@@ -222,7 +353,11 @@
             () => {
               gpsBtn.disabled = false;
               gpsBtn.innerHTML = origHtml;
-              alert('Could not access GPS location. Please allow location access or pick on map.');
+              if (errEl) {
+                errEl.textContent = 'Location permission denied/unavailable — choose from the list or tap "Pick on map".';
+                errEl.classList.remove('hidden');
+              }
+              showDefaultSuggestions('pickup', pickupList);
             },
             { enableHighAccuracy: true, timeout: 8000 }
           );
@@ -238,6 +373,49 @@
       let leafletMap = null;
       let leafletMarker = null;
       let pendingPin = null;
+      let lastDistance = null;
+      const sessionTokens = { pickup: '', drop: '' };
+
+      function generateSessionToken() {
+        if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+          return window.crypto.randomUUID();
+        }
+        return 'gt-' + Math.random().toString(36).slice(2) + Date.now().toString(36);
+      }
+
+      function getSessionToken(side) {
+        if (!sessionTokens[side]) {
+          sessionTokens[side] = generateSessionToken();
+        }
+        return sessionTokens[side];
+      }
+
+      function clearSessionToken(side) {
+        sessionTokens[side] = '';
+      }
+
+      function getSelectedTripMode() {
+        const checked = document.querySelector('input[name="trip_mode"]:checked');
+        return checked ? checked.value : 'one_way';
+      }
+
+      function refreshDistanceDisplay() {
+        if (!lastDistance || !lastDistance.available || !distStrip || !distText) return;
+        const serviceType = document.getElementById('booking-service-type');
+        if (serviceType && serviceType.value === 'local') {
+          hideDistanceStrip();
+          return;
+        }
+        const oneWayKm = Number(lastDistance.distance_km);
+        if (!Number.isFinite(oneWayKm)) return;
+        distStrip.classList.remove('hidden');
+        if (getSelectedTripMode() === 'round_trip') {
+          const totalKm = Math.round(oneWayKm * 2 * 10) / 10;
+          distText.textContent = `🛣️ Total: ${totalKm} km (Round Trip · ${oneWayKm} km × 2) · approx ${lastDistance.duration_text} each way · Fare discussed on call`;
+        } else {
+          distText.textContent = `🛣️ Total: ${oneWayKm} km · approx ${lastDistance.duration_text} · Fare discussed on call`;
+        }
+      }
 
       async function reversePin(lat, lng) {
         if (mapPickedLabel) mapPickedLabel.textContent = 'Finding address...';
@@ -253,7 +431,7 @@
           if (resp.ok && data.result) {
             pendingPin = data.result;
           }
-        } catch (_) {}
+        } catch (_) { }
         if (mapPickedLabel) {
           mapPickedLabel.textContent = pendingPin.display_name || pendingPin.name;
         }
@@ -318,7 +496,10 @@
         });
       }
 
-      return { setPoint, triggerDistanceCheck, hideDistanceStrip };
+      syncClearBtn('pickup');
+      syncClearBtn('drop');
+
+      return { setPoint, triggerDistanceCheck, hideDistanceStrip, refreshDistanceDisplay };
     },
   };
 })();

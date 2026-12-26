@@ -92,3 +92,21 @@ def build_booking_whatsapp_url(booking):
     if booking.notes:
         lines.append(f'Notes: {booking.notes}')
     return f'https://wa.me/{WHATSAPP_NUMBER}?text={quote("\n".join(lines))}'
+
+
+def build_google_maps_route_url(booking):
+    """Build a free Google Maps Directions link for pickup -> drop (no API quota cost)."""
+    if not booking.drop:
+        return ''
+    if booking.pickup_lat is not None and booking.pickup_lng is not None:
+        origin = f'{booking.pickup_lat},{booking.pickup_lng}'
+    else:
+        origin = booking.pickup
+    if booking.drop_lat is not None and booking.drop_lng is not None:
+        dest = f'{booking.drop_lat},{booking.drop_lng}'
+    else:
+        dest = booking.drop
+    return (
+        'https://www.google.com/maps/dir/?api=1&travelmode=driving'
+        f'&origin={quote(str(origin))}&destination={quote(str(dest))}'
+    )

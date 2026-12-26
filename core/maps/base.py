@@ -5,8 +5,12 @@ class BaseMapsProvider(ABC):
     """Unified interface for location autocomplete, reverse geocoding, and driving distance."""
 
     @abstractmethod
-    def autocomplete(self, query):
-        """Return up to 5 location suggestions: [{name, address, lat, lng, display_name}]."""
+    def autocomplete(self, query, session_token=''):
+        """Return up to 5 location suggestions: [{name, address, lat, lng, display_name, place_id?}]."""
+
+    def place_details(self, place_id, session_token=''):
+        """Resolve a place_id into {name, address, lat, lng, display_name}, or None."""
+        return None
 
     @abstractmethod
     def reverse(self, lat, lng):

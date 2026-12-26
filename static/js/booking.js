@@ -163,6 +163,9 @@ document.addEventListener('DOMContentLoaded', () => {
   document.querySelectorAll('input[name="trip_mode"]').forEach((r) => {
     r.addEventListener('change', () => {
       updateReturnDateVisibility();
+      if (mapsApi && typeof mapsApi.refreshDistanceDisplay === 'function') {
+        mapsApi.refreshDistanceDisplay();
+      }
       updateWhatsappHref();
     });
   });
@@ -224,6 +227,10 @@ document.addEventListener('DOMContentLoaded', () => {
         if (mapsApi) mapsApi.triggerDistanceCheck();
       }
       swapBtn.classList.toggle('rotate-180');
+      const pClr = document.getElementById('pickup-clear-btn');
+      const dClr = document.getElementById('drop-clear-btn');
+      if (pClr) pClr.classList.toggle('hidden', !pickupInput.value.trim());
+      if (dClr) dClr.classList.toggle('hidden', !dropInput.value.trim());
       updateWhatsappHref();
     });
   }

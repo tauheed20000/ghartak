@@ -13,6 +13,7 @@ from django.test import Client, TestCase
 from django.urls import reverse
 from django.utils import timezone
 
+from core.maps.providers import GoogleMapsProvider
 from core.models import (
     AirportFare,
     Booking,
@@ -124,7 +125,8 @@ class FareCalculationAndRecommendationTests(TestCase):
 
     def test_recommend_vehicle_by_passenger_count(self):
         vehicles = list(Vehicle.objects.all())
-        self.assertEqual(recommend_vehicle(vehicles, 3).category, 'hatchback')
+        # Hatchback is Coming Soon (is_available=False), so <=4 passengers recommends available Skoda Sedan
+        self.assertEqual(recommend_vehicle(vehicles, 3).category, 'sedan')
         self.assertEqual(recommend_vehicle(vehicles, 6).category, 'mpv')
         # Tempo is coming soon (is_available=False), so 8 passengers returns None (no vehicle has seats >= 8 available)
         self.assertIsNone(recommend_vehicle(vehicles, 8))
@@ -207,10 +209,10 @@ class AutomaticBookingFlowTests(TestCase):
         )
         self.assertEqual(select_resp.status_code, 200)
         select_html = select_resp.content.decode('utf-8')
-        self.assertIn('Ertiga / 7-Seater MPV', select_html)
+        self.assertIn('Ertiga', select_html)
         self.assertIn('Recommended', select_html)
-        # 6 passengers -> Sedan (4 seats) and Hatchback (4 seats) filtered out
-        self.assertNotIn('Select Sedan', select_html)
+        # 6 passengers -> Skoda (4 seats) filtered out
+        self.assertNotIn('Select Skoda', select_html)
 
         # Step 2: /booking/details/?vehicle=ertiga-7-seater-mpv (GET then POST)
         details_url = reverse('core:booking_details') + '?vehicle=ertiga-7-seater-mpv'
@@ -278,7 +280,9 @@ class AutomaticBookingFlowTests(TestCase):
         # Step 3: Confirmation & Slip pages
         confirmed_resp = self.client.get(reverse('core:booking_confirmed', args=[booking.booking_code]))
         self.assertEqual(confirmed_resp.status_code, 200)
-        self.assertIn('Confirm on WhatsApp', confirmed_resp.content.decode('utf-8'))
+        confirmed_html = confirmed_resp.content.decode('utf-8')
+        self.assertIn('Confirm on WhatsApp', confirmed_html)
+        self.assertIn('https://www.google.com/maps/dir/', confirmed_html)
         self.assertEqual(self.client.get(reverse('core:booking_slip', args=[booking.booking_code])).status_code, 200)
 
         # Step 4: Admin assigns driver -> /booking/track/ shows driver info
@@ -352,22 +356,38 @@ class AutomaticBookingFlowTests(TestCase):
             self.assertEqual(fb_json['duration_text'], '2 hr 30 min')
             self.assertIn('85.781000,25.861000;85.088000,25.591300', called_urls[0][0])
             self.assertIn('routing.openstreetmap.de', called_urls[1][0])
-            self.assertEqual(called_urls[0][1], 15)
+            self.assertEqual(called_urls[0][1], 5)
 
-        # Total failure returns "Fare discussed on call"
+        # When OSRM endpoints fail, fallback to road-adjusted Haversine estimate (never blocks user)
         with patch('core.maps.osm.urllib.request.urlopen', side_effect=TimeoutError('timed out')):
-            fail = self.client.get(
+            fb_est = self.client.get(
                 reverse('core:api_distance'),
                 {
-                    'origin_lat': '25.1000',
-                    'origin_lng': '85.1000',
-                    'dest_lat': '26.1000',
-                    'dest_lng': '86.1000',
+                    'origin_lat': '25.8597',
+                    'origin_lng': '85.7839',
+                    'dest_lat': '25.5913',
+                    'dest_lng': '85.0880',
                 },
             )
-            self.assertEqual(fail.status_code, 200)
-            self.assertFalse(fail.json()['available'])
-            self.assertEqual(fail.json()['message'], 'Fare discussed on call')
+            self.assertEqual(fb_est.status_code, 200)
+            est_json = fb_est.json()
+            self.assertTrue(est_json['available'])
+            self.assertTrue(est_json.get('approx'))
+            self.assertAlmostEqual(est_json['distance_km'], 100.1, delta=1.5)
+
+        # Identical coordinates return unavailable with "Fare discussed on call"
+        same = self.client.get(
+            reverse('core:api_distance'),
+            {
+                'origin_lat': '25.8600',
+                'origin_lng': '85.7800',
+                'dest_lat': '25.8600',
+                'dest_lng': '85.7800',
+            },
+        )
+        self.assertEqual(same.status_code, 200)
+        self.assertFalse(same.json()['available'])
+        self.assertEqual(same.json()['message'], 'Fare discussed on call')
 
         # Rate limiting check (limit=30 on api_distance)
         cache.set('rl:distance:127.0.0.1', 30, timeout=60)
@@ -427,6 +447,132 @@ class AutomaticBookingFlowTests(TestCase):
         self.assertIn('15m+', dash_html)
         self.assertIn('1200', dash_html)
 
+    def test_autocomplete_dedup_defaults_cache_and_reverse_fallback(self):
+        # Empty query returns curated popular places for pickup/drop
+        empty_p = self.client.get(reverse('core:api_places_autocomplete'), {'q': '', 'side': 'pickup'})
+        self.assertEqual(empty_p.status_code, 200)
+        self.assertGreaterEqual(len(empty_p.json()['results']), 3)
+
+        # 2-char / prefix query works, deduplicates macrons/duplicates, and caches 24h
+        photon_payload = {
+            'features': [
+                {'properties': {'name': 'Samastipur', 'state': 'Bihar', 'countrycode': 'IN'}, 'geometry': {'coordinates': [85.78, 25.86]}},
+                {'properties': {'name': 'Samastīpur', 'state': 'Bihar', 'countrycode': 'IN'}, 'geometry': {'coordinates': [85.79, 25.85]}},
+                {'properties': {'name': 'Samastipur Junction', 'street': 'Samastipur-Rosera Road', 'county': 'Ujiarpur', 'state': 'Bihar', 'countrycode': 'IN'}, 'geometry': {'coordinates': [85.786, 25.859]}},
+            ]
+        }
+
+        class FakeResp:
+            def __init__(self, payload):
+                self._buf = BytesIO(json.dumps(payload).encode('utf-8'))
+
+            def read(self):
+                return self._buf.read()
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *args):
+                return False
+
+        with patch('core.maps.osm.urllib.request.urlopen', return_value=FakeResp(photon_payload)) as m_open:
+            r1 = self.client.get(reverse('core:api_places_autocomplete'), {'q': 'Samast'})
+            self.assertEqual(r1.status_code, 200)
+            names = [item['name'] for item in r1.json()['results']]
+            self.assertEqual(names.count('Samastipur'), 1)
+            self.assertEqual(m_open.call_count, 1)
+
+            # Second identical call hits 24h cache
+            r2 = self.client.get(reverse('core:api_places_autocomplete'), {'q': 'samast'})
+            self.assertEqual(r2.status_code, 200)
+            self.assertEqual(m_open.call_count, 1)
+
+        # Reverse geocode timeout falls back cleanly to nearest Bihar town instead of 503
+        with patch('core.maps.osm.urllib.request.urlopen', side_effect=TimeoutError('offline')):
+            rev = self.client.get(reverse('core:api_places_reverse'), {'lat': '25.86', 'lng': '85.78'})
+            self.assertEqual(rev.status_code, 200)
+            self.assertIn('Samastipur', rev.json()['result']['name'])
+
+    def test_google_maps_provider_places_and_distance(self):
+        gp = GoogleMapsProvider(api_key='test-key')
+        called_urls = []
+
+        class FakeResp:
+            def __init__(self, payload):
+                self._buf = BytesIO(json.dumps(payload).encode('utf-8'))
+
+            def read(self):
+                return self._buf.read()
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *args):
+                return False
+
+        def fake_google(url, timeout=8):
+            called_urls.append(url)
+            if 'place/autocomplete' in url:
+                return FakeResp({
+                    'status': 'OK',
+                    'predictions': [{
+                        'place_id': 'pid1',
+                        'description': 'Samastipur, Bihar, India',
+                        'structured_formatting': {'main_text': 'Samastipur', 'secondary_text': 'Bihar, India'},
+                    }]
+                })
+            if 'place/details' in url:
+                return FakeResp({
+                    'status': 'OK',
+                    'result': {
+                        'name': 'Samastipur',
+                        'formatted_address': 'Samastipur, Bihar, India',
+                        'geometry': {'location': {'lat': 25.8597, 'lng': 85.7839}},
+                    },
+                })
+            return FakeResp({
+                'status': 'OK',
+                'rows': [{'elements': [{'status': 'OK', 'distance': {'value': 104200}, 'duration': {'value': 9000}}]}],
+            })
+
+        with patch('core.maps.providers.urllib.request.urlopen', side_effect=fake_google):
+            ac = gp.autocomplete('Samast', session_token='tok-123')
+            self.assertEqual(len(ac), 1)
+            self.assertEqual(ac[0]['name'], 'Samastipur')
+            self.assertEqual(ac[0]['place_id'], 'pid1')
+            self.assertIsNone(ac[0]['lat'])
+            self.assertIn('sessiontoken=tok-123', called_urls[0])
+            # Autocomplete must NOT call place/details eagerly
+            self.assertEqual(len(called_urls), 1)
+
+            detail = gp.place_details('pid1', session_token='tok-123')
+            self.assertEqual(detail['lat'], 25.8597)
+            self.assertEqual(detail['lng'], 85.7839)
+            self.assertIn('place/details', called_urls[1])
+            self.assertIn('sessiontoken=tok-123', called_urls[1])
+
+            dist = gp.distance(25.8597, 85.7839, 25.5913, 85.0880)
+            self.assertEqual(dist['distance_km'], 104.2)
+            self.assertEqual(dist['duration_text'], '2 hr 30 min')
+            self.assertFalse(dist['cached'])
+
+            # Second identical call hits DistanceCache with zero extra Google HTTP requests
+            calls_before = len(called_urls)
+            dist_cached = gp.distance(25.8597, 85.7839, 25.5913, 85.0880)
+            self.assertTrue(dist_cached['cached'])
+            self.assertEqual(dist_cached['distance_km'], 104.2)
+            self.assertEqual(len(called_urls), calls_before)
+
+        # HTTP endpoint /api/places/details/ resolves Google place_id once on selection
+        with self.settings(MAPS_PROVIDER='google', MAPS_API_KEY='test-key'):
+            with patch('core.maps.providers.urllib.request.urlopen', side_effect=fake_google):
+                det_resp = self.client.get(
+                    reverse('core:api_places_details'),
+                    {'place_id': 'pid1', 'sessiontoken': 'tok-xyz'},
+                )
+                self.assertEqual(det_resp.status_code, 200)
+                self.assertEqual(det_resp.json()['result']['lat'], 25.8597)
+
 
 class GharTakLegacyAndAdminTests(TestCase):
     @classmethod
@@ -449,7 +595,22 @@ class GharTakLegacyAndAdminTests(TestCase):
         response = self.client.get(reverse('core:home'))
         self.assertEqual(response.status_code, 200)
         html = response.content.decode('utf-8')
-        self.assertIn('Ertiga / 7-Seater MPV', html)
+        self.assertIn('Ertiga', html)
+        self.assertNotIn('Ertiga / 7-Seater MPV', html)
+        self.assertIn('Skoda', html)
+        self.assertNotIn('Skoda Sedan', html)
+        self.assertIn('Swift Dzire', html)
+        self.assertIn('Hatchback', html)
+        self.assertIn('images/vehicles/ertiga.png', html)
+        self.assertIn('images/vehicles/skoda.png', html)
+        self.assertIn('images/vehicles/swift_dzire.png', html)
+        self.assertIn('images/vehicles/wagonr.png', html)
+        self.assertFalse(Vehicle.objects.get(slug='swift-dzire').is_available)
+        self.assertFalse(Vehicle.objects.get(slug='hatchback').is_available)
+        self.assertLess(
+            Vehicle.objects.get(slug='swift-dzire').display_order,
+            Vehicle.objects.get(slug='hatchback').display_order,
+        )
         self.assertIn('Patna Airport', html)
         self.assertIn('Rajeshwar Prasad', html)
         self.assertNotIn('Hidden Reviewer', html)
@@ -516,7 +677,7 @@ class GharTakSaathiChatbotTests(TestCase):
         self._chat('Samastipur')
         self._chat('Patna Airport')
         self._chat('Round Trip')
-        res = self._chat('Ertiga / 7-Seater MPV').json()
+        res = self._chat('Ertiga').json()
         self.assertIn('2660', res['reply'])
         self.assertEqual(res['intent'], 'fare_estimate_result')
 

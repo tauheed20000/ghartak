@@ -103,7 +103,7 @@ def _match_vehicle(text):
             return v
         if v.category == 'mpv' and 'ertiga' in norm:
             return v
-        if v.category == 'sedan' and ('dzire' in norm or 'aura' in norm):
+        if v.category == 'sedan' and ('skoda' in norm or 'slavia' in norm or 'rapid' in norm or 'dzire' in norm or 'aura' in norm):
             return v
         if v.category == 'hatchback' and ('wagon' in norm or 'swift' in norm):
             return v

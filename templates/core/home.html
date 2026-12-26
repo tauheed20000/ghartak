@@ -17,6 +17,9 @@
 <script>
   window.GHARTAK_HERO_STATE = {{ hero_state_json|safe }};
   window.GHARTAK_AIRPORTS = {{ airport_coords_json|safe }};
+  window.GHARTAK_POPULAR_PICKUPS = {{ default_pickups_json|safe }};
+  window.GHARTAK_POPULAR_DROPS = {{ default_drops_json|safe }};
+  window.GHARTAK_MAPS_PROVIDER = "{{ maps_provider_name|escapejs }}";
 </script>
 <script src="{% static 'js/maps.js' %}"></script>
 <script src="{% static 'js/booking.js' %}"></script>

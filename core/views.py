@@ -25,10 +25,16 @@ from .forms import (
     TrackBookingForm,
 )
 from .maps import get_maps_provider
+from .maps.places_catalog import DEFAULT_POPULAR_DROPS, DEFAULT_POPULAR_PICKUPS
 from .models import Booking, ChatLog, FareSettings, LocalPackage, Route, Testimonial, Vehicle
 from .notifications import notify_owner_email, notify_owner_whatsapp
 from .pricing import calculate_booking_fare, get_default_pickup_datetime, recommend_vehicle
-from .services import build_booking_whatsapp_url, calculate_fare, find_matching_route
+from .services import (
+    build_booking_whatsapp_url,
+    build_google_maps_route_url,
+    calculate_fare,
+    find_matching_route,
+)
 from .utils import rate_limit_ip
 
 
@@ -112,6 +118,9 @@ def _hero_context(request, search_form=None):
         'hero_state': initial_state,
         'hero_state_json': json.dumps(initial_state),
         'airport_coords_json': json.dumps(AIRPORT_COORDS),
+        'default_pickups_json': json.dumps(DEFAULT_POPULAR_PICKUPS),
+        'default_drops_json': json.dumps(DEFAULT_POPULAR_DROPS),
+        'maps_provider_name': getattr(settings, 'MAPS_PROVIDER', 'osm'),
         'airport_choices': AIRPORT_CHOICES,
         'local_package_choices': LOCAL_PACKAGE_CHOICES,
         'special_assist_choices': SPECIAL_ASSIST_CHOICES,
@@ -131,11 +140,28 @@ def home(request):
 def api_places_autocomplete(request):
     """Autocomplete Indian places biased toward Samastipur via configured maps provider."""
     q = (request.GET.get('q') or '').strip()
-    if len(q) < 3:
-        return JsonResponse({'results': []})
+    if len(q) < 2:
+        side = request.GET.get('side', 'pickup')
+        defaults = DEFAULT_POPULAR_DROPS if side == 'drop' else DEFAULT_POPULAR_PICKUPS
+        return JsonResponse({'results': defaults})
+    session_token = (request.GET.get('sessiontoken') or '').strip()
     provider = get_maps_provider()
-    results = provider.autocomplete(q)
+    results = provider.autocomplete(q, session_token=session_token)
     return JsonResponse({'results': results})
+
+
+@require_GET
+@rate_limit_ip(limit=40, window=60, key_prefix='places_det')
+def api_places_details(request):
+    """Resolve a Google place_id into coordinates once a user picks a suggestion."""
+    place_id = (request.GET.get('place_id') or '').strip()
+    if not place_id:
+        return JsonResponse({'error': 'Missing place_id.'}, status=400)
+    session_token = (request.GET.get('sessiontoken') or '').strip()
+    result = get_maps_provider().place_details(place_id, session_token=session_token)
+    if not result:
+        return JsonResponse({'error': 'Could not resolve place details.'}, status=502)
+    return JsonResponse({'result': result})
 
 
 @require_GET
@@ -286,12 +312,18 @@ def booking_select(request):
     trip_type_label = dict(Booking.TRIP_TYPE_CHOICES).get(trip_type, 'Outstation')
     trip_mode_label = dict(Booking.TRIP_MODE_CHOICES).get(trip_mode, 'One Way')
     local_pkg_label = dict(LOCAL_PACKAGE_CHOICES).get(local_pkg_code, '')
+    total_distance_km = (
+        round(float(distance_km) * (2 if trip_mode == 'round_trip' else 1), 1)
+        if distance_km is not None
+        else None
+    )
 
     context = {
         'flow': flow,
         'trip_type_label': trip_type_label,
         'trip_mode_label': trip_mode_label,
         'local_pkg_label': local_pkg_label,
+        'total_distance_km': total_distance_km,
         'pickup_date_obj': pickup_date,
         'return_date_obj': return_date,
         'pickup_time_obj': pickup_time,
@@ -352,6 +384,11 @@ def booking_details(request):
         local_package_code=flow.get('local_package') if trip_type == 'local' else None,
         airport_code=flow.get('airport_code') if trip_type == 'airport' else None,
     )
+    total_distance_km = (
+        round(float(distance_km) * (2 if trip_mode == 'round_trip' else 1), 1)
+        if distance_km is not None
+        else None
+    )
 
     if request.method == 'POST':
         form = PassengerDetailsForm(request.POST)
@@ -397,7 +434,7 @@ def booking_details(request):
                 return_date=return_date,
                 time=pickup_time,
                 passengers=int(flow.get('passengers', 4)),
-                distance_km=distance_km,
+                distance_km=total_distance_km,
                 duration_text=flow.get('duration_text', ''),
                 special_assist_options=flow.get('special_assist_options', []),
                 name=cd['name'],
@@ -434,6 +471,7 @@ def booking_details(request):
         'trip_type_label': dict(Booking.TRIP_TYPE_CHOICES).get(trip_type, 'Outstation'),
         'trip_mode_label': dict(Booking.TRIP_MODE_CHOICES).get(trip_mode, 'One Way'),
         'local_pkg_label': dict(LOCAL_PACKAGE_CHOICES).get(flow.get('local_package'), ''),
+        'total_distance_km': total_distance_km,
         'pickup_date_obj': pickup_date,
         'return_date_obj': return_date,
         'pickup_time_obj': pickup_time,
@@ -452,6 +490,7 @@ def booking_confirmed(request, booking_id):
         {
             'booking': booking,
             'whatsapp_url': whatsapp_url,
+            'google_maps_route_url': build_google_maps_route_url(booking),
         },
     )
 

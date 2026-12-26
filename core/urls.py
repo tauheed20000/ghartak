@@ -9,6 +9,7 @@ urlpatterns = [
 
     # Automatic Maps & Distance APIs
     path('api/places/autocomplete/', views.api_places_autocomplete, name='api_places_autocomplete'),
+    path('api/places/details/', views.api_places_details, name='api_places_details'),
     path('api/places/reverse/', views.api_places_reverse, name='api_places_reverse'),
     path('api/distance/', views.api_distance, name='api_distance'),
 

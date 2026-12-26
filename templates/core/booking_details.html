@@ -30,7 +30,7 @@
             <p><strong>Pickup:</strong> {{ flow.pickup }}</p>
             {% if flow.drop %}<p><strong>Drop:</strong> {{ flow.drop }}</p>{% endif %}
             <p><strong>Date &amp; Time:</strong> {{ pickup_date_obj|date:"d M Y" }} at {{ pickup_time_obj|time:"h:i A" }}</p>
-            {% if flow.distance_km %}<p><strong>Distance:</strong> {{ flow.distance_km }} km ({{ flow.duration_text }})</p>{% endif %}
+            {% if total_distance_km %}<p><strong>Total Distance:</strong> {{ total_distance_km }} km{% if flow.trip_mode == 'round_trip' %} (Round Trip){% endif %} ({{ flow.duration_text }})</p>{% endif %}
           </div>
         </details>
       </div>
@@ -149,7 +149,7 @@
           <p><strong class="text-brand-navy">Date &amp; Time:</strong> {{ pickup_date_obj|date:"d M Y" }} at {{ pickup_time_obj|time:"h:i A" }}</p>
           {% if return_date_obj %}<p><strong class="text-brand-navy">Return Date:</strong> {{ return_date_obj|date:"d M Y" }}</p>{% endif %}
           <p><strong class="text-brand-navy">Passengers:</strong> {{ flow.passengers }}</p>
-          {% if flow.distance_km %}<p><strong class="text-brand-navy">Distance:</strong> {{ flow.distance_km }} km ({{ flow.duration_text }})</p>{% endif %}
+          {% if total_distance_km %}<p><strong class="text-brand-navy">Total Distance:</strong> {{ total_distance_km }} km{% if flow.trip_mode == 'round_trip' %} (Round Trip){% endif %} ({{ flow.duration_text }})</p>{% endif %}
           {% if flow.special_assist_options %}
             <p><strong class="text-brand-navy">Special Assist:</strong> {{ flow.special_assist_options|join:", " }}</p>
           {% endif %}
