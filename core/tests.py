@@ -624,7 +624,7 @@ class GharTakLegacyAndAdminTests(TestCase):
             # Preview/stage mode (?launch=1) plays on demand
             preview_resp = self.client.get(reverse('core:home'), {'launch': '1'}).content.decode('utf-8')
             self.assertIn('id="ghartak-launch-overlay"', preview_resp)
-            self.assertIn('Shubh Aarambh!', preview_resp)
+            self.assertIn('Khush Aamdeed!', preview_resp)
 
         # Inside launch day (01 Jan 2027) -> shows automatically
         with patch('core.views.timezone.now', return_value=datetime.fromisoformat('2027-01-01T10:30:00+05:30')):
