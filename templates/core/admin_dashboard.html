@@ -15,7 +15,9 @@
   <header class="bg-[#0F2A4A] text-white shadow-md">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
       <div class="flex items-center gap-3">
-        <img src="{% static 'images/logo.png' %}?v=2" alt="GharTak" class="h-10 w-10 rounded-full object-contain shrink-0" />
+        <div class="bg-white rounded-lg px-2 py-1 shrink-0">
+          <img src="{% static 'images/logo.png' %}?v=3" alt="GharTak" class="h-8 w-auto object-contain" />
+        </div>
         <div>
           <h1 class="text-base sm:text-lg font-extrabold leading-tight">GharTak Staff Dashboard</h1>
           <p class="text-[11px] text-slate-300">Operations &amp; Call Desk &middot; {{ today|date:"d M Y" }}</p>

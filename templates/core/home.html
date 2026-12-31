@@ -6,6 +6,9 @@
 {% endblock %}
 
 {% block content %}
+  {% if launch_greeting_active %}
+    {% include "core/partials/_launch_greeting.html" %}
+  {% endif %}
   {% include "core/partials/_hero.html" %}
   {% include "core/partials/_services_fleet.html" %}
   {% include "core/partials/_assist_routes.html" %}

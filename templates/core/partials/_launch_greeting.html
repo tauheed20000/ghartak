@@ -1,0 +1,175 @@
+{% load static %}
+<div
+  id="ghartak-launch-overlay"
+  class="fixed inset-0 z-[90] flex items-center justify-center p-4 sm:p-6 overflow-hidden transition-all duration-700"
+  style="background: radial-gradient(circle at 50% 25%, #173F6E 0%, #0F2A4A 52%, #07172B 100%);"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="launch-greeting-title"
+>
+  <!-- Pre-paint check so repeat visits during launch day never flash -->
+  <script>
+    (function () {
+      var force = {{ launch_greeting_force|yesno:"true,false" }};
+      try {
+        if (!force && window.localStorage && window.localStorage.getItem('ghartak_launch_2027_01_01_seen') === '1') {
+          var el = document.getElementById('ghartak-launch-overlay');
+          if (el) el.style.display = 'none';
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <!-- Confetti Burst Canvas -->
+  <canvas id="launch-confetti-canvas" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+
+  <!-- Ambient Glow Orbs -->
+  <div class="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[520px] h-[520px] rounded-full bg-brand-orange/15 blur-3xl"></div>
+  <div class="pointer-events-none absolute -bottom-24 right-1/4 w-[420px] h-[420px] rounded-full bg-brand-green/15 blur-3xl"></div>
+
+  <!-- Launch Card -->
+  <div class="relative z-10 max-w-xl w-full text-center space-y-5 px-5 py-8 sm:px-10 sm:py-10 rounded-3xl bg-white/10 backdrop-blur-md border border-white/15 shadow-2xl">
+    <div class="inline-flex items-center gap-2 bg-brand-green/20 border border-brand-green/40 text-brand-green text-xs sm:text-sm font-bold uppercase tracking-widest px-4 py-1.5 rounded-full">
+      <span aria-hidden="true">🎉</span>
+      <span>Grand Launch &middot; 01 Jan 2027 &middot; Samastipur</span>
+    </div>
+
+    <div class="mx-auto inline-flex items-center justify-center bg-white rounded-2xl px-5 py-3 shadow-xl">
+      <img src="{% static 'images/logo.png' %}?v=3" alt="GharTak Cab — Har Safar Apno Ke Sath" class="h-20 sm:h-24 w-auto object-contain" />
+    </div>
+
+    <div class="space-y-2.5">
+      <h1 id="launch-greeting-title" class="text-2xl sm:text-4xl font-extrabold text-white leading-tight">
+        Shubh Aarambh! <span class="text-brand-green">GharTak Cab</span> Is Now Live
+      </h1>
+      <p class="text-sm sm:text-base text-slate-200 leading-relaxed max-w-md mx-auto">
+        <strong class="text-white">Har Safar Apno Ke Sath.</strong> Samastipur's trusted doorstep family cab service for outstation trips, airport drops &amp; senior care.
+      </p>
+    </div>
+
+    <!-- 30s Countdown Progress -->
+    <div class="max-w-sm mx-auto space-y-2 pt-1">
+      <div class="w-full h-2 rounded-full bg-white/15 overflow-hidden">
+        <div id="launch-progress-bar" class="h-full bg-gradient-to-r from-brand-green to-brand-orange rounded-full transition-all duration-1000 ease-linear" style="width: 100%;"></div>
+      </div>
+      <p class="text-xs text-slate-300 font-medium">
+        Opening GharTak Cab automatically in <strong id="launch-seconds-left" class="text-brand-orange font-bold">{{ launch_greeting_seconds }}</strong> seconds...
+      </p>
+    </div>
+
+    <div class="pt-1">
+      <button
+        type="button"
+        id="launch-enter-btn"
+        class="inline-flex items-center justify-center gap-2 bg-brand-green hover:bg-brand-green-dark text-white font-bold text-sm sm:text-base px-7 py-3.5 rounded-xl shadow-lg hover:shadow-xl transition-all"
+      >
+        <span>Enter GharTak Cab</span>
+        <span aria-hidden="true">&rarr;</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    var overlay = document.getElementById('ghartak-launch-overlay');
+    if (!overlay || overlay.style.display === 'none') return;
+
+    var totalSeconds = Number('{{ launch_greeting_seconds|default:30 }}') || 30;
+    var remaining = totalSeconds;
+    var countEl = document.getElementById('launch-seconds-left');
+    var barEl = document.getElementById('launch-progress-bar');
+    var enterBtn = document.getElementById('launch-enter-btn');
+    var storageKey = 'ghartak_launch_2027_01_01_seen';
+    var closed = false;
+
+    function dismissLaunchGreeting() {
+      if (closed) return;
+      closed = true;
+      try {
+        if (window.localStorage) window.localStorage.setItem(storageKey, '1');
+      } catch (e) {}
+      overlay.style.opacity = '0';
+      overlay.style.transform = 'scale(1.03)';
+      overlay.style.pointerEvents = 'none';
+      setTimeout(function () {
+        overlay.style.display = 'none';
+      }, 650);
+    }
+
+    if (enterBtn) {
+      enterBtn.addEventListener('click', dismissLaunchGreeting);
+    }
+
+    var timer = setInterval(function () {
+      remaining -= 1;
+      if (remaining <= 0) {
+        clearInterval(timer);
+        if (countEl) countEl.textContent = '0';
+        if (barEl) barEl.style.width = '0%';
+        dismissLaunchGreeting();
+        return;
+      }
+      if (countEl) countEl.textContent = String(remaining);
+      if (barEl) barEl.style.width = String(Math.max(0, (remaining / totalSeconds) * 100)) + '%';
+    }, 1000);
+
+    // Lightweight celebratory confetti burst
+    var canvas = document.getElementById('launch-confetti-canvas');
+    if (canvas && canvas.getContext) {
+      var ctx = canvas.getContext('2d');
+      var colors = ['#6CC024', '#F5A623', '#FFFFFF', '#38BDF8', '#4EA115'];
+      var particles = [];
+      function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+      resize();
+      window.addEventListener('resize', resize);
+
+      for (var i = 0; i < 95; i++) {
+        var angle = (Math.random() * Math.PI * 2);
+        var speed = 3 + Math.random() * 9;
+        particles.push({
+          x: canvas.width / 2,
+          y: canvas.height * 0.45,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 4,
+          size: 5 + Math.random() * 6,
+          color: colors[i % colors.length],
+          rot: Math.random() * Math.PI,
+          vrot: (Math.random() - 0.5) * 0.25,
+          alpha: 1,
+        });
+      }
+
+      var frames = 0;
+      function drawBurst() {
+        if (closed || frames > 240) {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          return;
+        }
+        frames += 1;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (var j = 0; j < particles.length; j++) {
+          var p = particles[j];
+          p.vy += 0.16;
+          p.vx *= 0.99;
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vrot;
+          if (frames > 160) p.alpha = Math.max(0, p.alpha - 0.015);
+          ctx.save();
+          ctx.globalAlpha = p.alpha;
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size * 0.55);
+          ctx.restore();
+        }
+        requestAnimationFrame(drawBurst);
+      }
+      requestAnimationFrame(drawBurst);
+    }
+  })();
+</script>

@@ -60,6 +60,30 @@ def _default_trip_initial(query_params=None):
     }
 
 
+def _launch_greeting_state(request):
+    """Return (is_active, force_replay) for the 30-second Launch Day Greeting burst."""
+    force_replay = (request.GET.get('launch') or '').strip().lower() in ('1', 'true', 'yes')
+    if force_replay:
+        return True, True
+    if not getattr(settings, 'LAUNCH_GREETING_ENABLED', False):
+        return False, False
+    start_raw = getattr(settings, 'LAUNCH_WINDOW_START', '')
+    end_raw = getattr(settings, 'LAUNCH_WINDOW_END', '')
+    if not start_raw or not end_raw:
+        return False, False
+    try:
+        start_dt = datetime.fromisoformat(start_raw)
+        end_dt = datetime.fromisoformat(end_raw)
+    except ValueError:
+        return False, False
+    if timezone.is_naive(start_dt):
+        start_dt = timezone.make_aware(start_dt)
+    if timezone.is_naive(end_dt):
+        end_dt = timezone.make_aware(end_dt)
+    now_dt = timezone.now()
+    return (start_dt <= now_dt <= end_dt), False
+
+
 def _hero_context(request, search_form=None):
     """Build shared context for the homepage hero booking card (supporting session restore & inline errors)."""
     vehicles = Vehicle.objects.all()
@@ -105,6 +129,8 @@ def _hero_context(request, search_form=None):
                 initial_state[field] = search_form.data.get(field, '')
         initial_state['special_assist_options'] = search_form.data.getlist('special_assist_options')
 
+    launch_active, launch_force = _launch_greeting_state(request)
+
     return {
         'vehicles': vehicles,
         'routes': routes,
@@ -125,6 +151,9 @@ def _hero_context(request, search_form=None):
         'local_package_choices': LOCAL_PACKAGE_CHOICES,
         'special_assist_choices': SPECIAL_ASSIST_CHOICES,
         'passenger_range': range(1, 15),
+        'launch_greeting_active': launch_active,
+        'launch_greeting_force': launch_force,
+        'launch_greeting_seconds': getattr(settings, 'LAUNCH_GREETING_SECONDS', 30),
     }
 
 

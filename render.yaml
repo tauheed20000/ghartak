@@ -1,0 +1,28 @@
+services:
+  - type: web
+    name: ghartak-cab
+    runtime: python
+    plan: free
+    buildCommand: "./build.sh"
+    startCommand: "gunicorn ghartak.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --timeout 60"
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.8"
+      - key: DEBUG
+        value: "False"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: MAPS_PROVIDER
+        value: "osm"
+      - key: MAPS_API_KEY
+        sync: false
+      - key: LAUNCH_GREETING_ENABLED
+        value: "True"
+      - key: LAUNCH_GREETING_SECONDS
+        value: "30"
+      - key: LAUNCH_WINDOW_START
+        value: "2027-01-01T00:00:00+05:30"
+      - key: LAUNCH_WINDOW_END
+        value: "2027-01-01T23:59:59+05:30"

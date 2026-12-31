@@ -1,5 +1,5 @@
 import json
-from datetime import date, time, timedelta
+from datetime import date, datetime, time, timedelta
 from io import BytesIO
 from unittest.mock import patch
 
@@ -614,6 +614,27 @@ class GharTakLegacyAndAdminTests(TestCase):
         self.assertIn('Patna Airport', html)
         self.assertIn('Rajeshwar Prasad', html)
         self.assertNotIn('Hidden Reviewer', html)
+
+    def test_launch_greeting_fixed_window_and_preview_param(self):
+        # Outside launch day (31 Dec 2026) -> hidden on normal visit
+        with patch('core.views.timezone.now', return_value=datetime.fromisoformat('2026-12-31T20:00:00+05:30')):
+            normal_before = self.client.get(reverse('core:home')).content.decode('utf-8')
+            self.assertNotIn('id="ghartak-launch-overlay"', normal_before)
+
+            # Preview/stage mode (?launch=1) plays on demand
+            preview_resp = self.client.get(reverse('core:home'), {'launch': '1'}).content.decode('utf-8')
+            self.assertIn('id="ghartak-launch-overlay"', preview_resp)
+            self.assertIn('Shubh Aarambh!', preview_resp)
+
+        # Inside launch day (01 Jan 2027) -> shows automatically
+        with patch('core.views.timezone.now', return_value=datetime.fromisoformat('2027-01-01T10:30:00+05:30')):
+            launch_day = self.client.get(reverse('core:home')).content.decode('utf-8')
+            self.assertIn('id="ghartak-launch-overlay"', launch_day)
+
+        # After launch day (02 Jan 2027) -> stops automatically
+        with patch('core.views.timezone.now', return_value=datetime.fromisoformat('2027-01-02T00:05:00+05:30')):
+            after_launch = self.client.get(reverse('core:home')).content.decode('utf-8')
+            self.assertNotIn('id="ghartak-launch-overlay"', after_launch)
 
     def test_csrf_enforced_on_booking_post(self):
         csrf_client = Client(enforce_csrf_checks=True)
