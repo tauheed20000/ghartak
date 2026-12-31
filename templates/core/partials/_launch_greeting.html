@@ -1,8 +1,8 @@
 {% load static %}
 <div
   id="ghartak-launch-overlay"
-  class="fixed inset-0 z-[90] flex items-center justify-center p-4 sm:p-6 overflow-hidden transition-all duration-700"
-  style="background: radial-gradient(circle at 50% 25%, #173F6E 0%, #0F2A4A 52%, #07172B 100%);"
+  class="fixed inset-0 flex items-center justify-center p-4 sm:p-6 overflow-hidden transition-all duration-700"
+  style="z-index: 9999; background: radial-gradient(circle at 50% 25%, #173F6E 0%, #0F2A4A 52%, #07172B 100%);"
   role="dialog"
   aria-modal="true"
   aria-labelledby="launch-greeting-title"
@@ -47,13 +47,36 @@
       </p>
     </div>
 
-    <!-- 30s Countdown Progress -->
-    <div class="max-w-sm mx-auto space-y-2 pt-1">
+    <!-- Big 30-Second Circular Timer + Auto-Open Progress -->
+    <div class="max-w-sm mx-auto space-y-3 pt-1">
+      <div class="relative w-24 h-24 mx-auto flex items-center justify-center">
+        <svg class="w-24 h-24 -rotate-90" viewBox="0 0 100 100" aria-hidden="true">
+          <circle cx="50" cy="50" r="42" stroke="rgba(255,255,255,0.15)" stroke-width="8" fill="none" />
+          <circle
+            id="launch-ring-circle"
+            cx="50"
+            cy="50"
+            r="42"
+            stroke="#6CC024"
+            stroke-width="8"
+            stroke-linecap="round"
+            fill="none"
+            stroke-dasharray="263.89"
+            stroke-dashoffset="0"
+            style="transition: stroke-dashoffset 1s linear;"
+          />
+        </svg>
+        <div class="absolute inset-0 flex flex-col items-center justify-center leading-none">
+          <span id="launch-seconds-ring" class="text-2xl font-extrabold text-white">{{ launch_greeting_seconds }}</span>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-brand-orange mt-0.5">sec</span>
+        </div>
+      </div>
+
       <div class="w-full h-2 rounded-full bg-white/15 overflow-hidden">
         <div id="launch-progress-bar" class="h-full bg-gradient-to-r from-brand-green to-brand-orange rounded-full transition-all duration-1000 ease-linear" style="width: 100%;"></div>
       </div>
-      <p class="text-xs text-slate-300 font-medium">
-        Opening GharTak Cab automatically in <strong id="launch-seconds-left" class="text-brand-orange font-bold">{{ launch_greeting_seconds }}</strong> seconds...
+      <p class="text-xs sm:text-sm text-slate-200 font-medium">
+        GharTak Cab will open automatically in <strong id="launch-seconds-left" class="text-brand-orange font-bold">{{ launch_greeting_seconds }}</strong> seconds...
       </p>
     </div>
 
@@ -61,9 +84,9 @@
       <button
         type="button"
         id="launch-enter-btn"
-        class="inline-flex items-center justify-center gap-2 bg-brand-green hover:bg-brand-green-dark text-white font-bold text-sm sm:text-base px-7 py-3.5 rounded-xl shadow-lg hover:shadow-xl transition-all"
+        class="inline-flex items-center justify-center gap-2 bg-white/15 hover:bg-brand-green border border-white/25 hover:border-brand-green text-white font-semibold text-xs sm:text-sm px-5 py-2.5 rounded-xl transition-all"
       >
-        <span>Enter GharTak Cab</span>
+        <span>Skip Timer &amp; Open Now</span>
         <span aria-hidden="true">&rarr;</span>
       </button>
     </div>
@@ -78,14 +101,20 @@
     var totalSeconds = Number('{{ launch_greeting_seconds|default:30 }}') || 30;
     var remaining = totalSeconds;
     var countEl = document.getElementById('launch-seconds-left');
+    var ringCountEl = document.getElementById('launch-seconds-ring');
+    var ringCircle = document.getElementById('launch-ring-circle');
+    var ringCircumference = 263.89;
     var barEl = document.getElementById('launch-progress-bar');
     var enterBtn = document.getElementById('launch-enter-btn');
     var storageKey = 'ghartak_launch_2027_01_01_seen';
     var closed = false;
+    var prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
 
     function dismissLaunchGreeting() {
       if (closed) return;
       closed = true;
+      document.body.style.overflow = prevOverflow || '';
       try {
         if (window.localStorage) window.localStorage.setItem(storageKey, '1');
       } catch (e) {}
@@ -106,12 +135,17 @@
       if (remaining <= 0) {
         clearInterval(timer);
         if (countEl) countEl.textContent = '0';
+        if (ringCountEl) ringCountEl.textContent = '0';
+        if (ringCircle) ringCircle.style.strokeDashoffset = String(ringCircumference);
         if (barEl) barEl.style.width = '0%';
         dismissLaunchGreeting();
         return;
       }
+      var pct = Math.max(0, remaining / totalSeconds);
       if (countEl) countEl.textContent = String(remaining);
-      if (barEl) barEl.style.width = String(Math.max(0, (remaining / totalSeconds) * 100)) + '%';
+      if (ringCountEl) ringCountEl.textContent = String(remaining);
+      if (ringCircle) ringCircle.style.strokeDashoffset = String(ringCircumference * (1 - pct));
+      if (barEl) barEl.style.width = String(pct * 100) + '%';
     }, 1000);
 
     // Lightweight celebratory confetti burst
